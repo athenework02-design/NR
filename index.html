@@ -83,6 +83,63 @@
     @keyframes flow { 0%,100% { background-position: 0 50%; } 50% { background-position: 100% 50%; } }
     @keyframes beat { 50% { transform: scale(1.15); } }
     @keyframes fly { to { transform: translateY(-110vh) rotate(40deg); opacity: 0; } }
+    #lock-btn { margin-top: auto; width: 54px; height: 54px; padding: 0; border-radius: 50%; display: grid; place-items: center; background: #2a3942; color: #e9edef; }
+    #lock-btn + .panel { margin-top: 0; }
+    @media (max-height: 500px) { #lock-btn { position: fixed; right: 16px; top: 45%; } #lock-btn + .panel { margin-top: auto; } }
+    #lock-screen { position: fixed; inset: 0; z-index: 50; display: none; flex-direction: column; align-items: center; justify-content: flex-end; gap: 10px; padding-bottom: 12vh; background: #000; color: #444; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+    #lock-screen.show { display: flex; }
+    #unlock-btn { width: 64px; height: 64px; padding: 0; border-radius: 50%; display: grid; place-items: center; background: #151515; color: #777; border: 2px solid #333; touch-action: none; }
+    #unlock-btn.holding { border-color: #00a884; color: #00a884; transform: scale(1.25); transition: transform 2s linear; }
+    #ludo-open { display: none; background: rgba(20,28,36,.92); color: #e9edef; padding: 6px 12px; border-radius: 99px; font-size: 12px; margin-left: auto; }
+    body.in-call #ludo-open { display: block; }
+    #ludo-open.call { background: #00a884; color: #0b141a; animation: beat .9s ease-in-out infinite; }
+    body.gaming .panel, body.gaming #lock-btn { visibility: hidden; }
+    #ludo { position: fixed; inset: 0; z-index: 4; display: none; flex-direction: column; align-items: center; gap: 8px; padding: 10px; overflow-y: auto; background: #0b141a; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+    #ludo.show { display: flex; }
+    .ludo-top { width: 100%; max-width: 420px; display: flex; justify-content: space-between; }
+    .ludo-top button { background: #2a3942; color: #e9edef; padding: 8px 12px; }
+    #ludo-mic.off { background: #f28b82; text-decoration: line-through; }
+    #ludo-turn { font-size: 14px; font-weight: 700; min-height: 20px; text-align: center; }
+    #ludo-board { flex: none; width: min(100%, 420px, 58vh); aspect-ratio: 1; border-radius: 8px; }
+    #ludo-board .can { cursor: pointer; }
+    #ludo-board .can .tok { stroke: #00e676; stroke-width: .18; animation: blink .7s ease-in-out infinite alternate; }
+    @keyframes blink { to { opacity: .45; } }
+    #die { flex: none; width: 66px; height: 66px; padding: 0; font-size: 50px; line-height: 1; background: #1f2c34; border: 2px solid #2a3942; border-radius: 16px; }
+    #die.ready { border-color: #00e676; animation: beat .9s ease-in-out infinite; }
+    #emoji-bar { display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; width: 100%; max-width: 420px; }
+    .emo { width: 44px; height: 40px; padding: 0; font-size: 22px; background: #1f2c34; color: #fff; animation: bob 1.6s ease-in-out infinite; }
+    .emo.words { width: auto; padding: 0 12px; font-size: 13px; background: #c2185b; }
+    @keyframes bob { 50% { transform: translateY(-3px); } }
+    .pop { position: fixed; left: 0; right: 0; top: 38%; z-index: 2; display: flex; flex-direction: column; align-items: center; pointer-events: none; animation: pop 2.6s ease forwards; }
+    .pop span { font-size: 84px; }
+    .pop.words span { font-size: 34px; font-weight: 900; color: #fff; text-shadow: 0 0 14px #ff4d94, 0 0 4px #000; }
+    .pop small { background: rgba(0,0,0,.6); padding: 2px 10px; border-radius: 99px; }
+    @keyframes pop { 0% { transform: scale(.2); opacity: 0; } 15% { transform: scale(1.25); opacity: 1; } 25% { transform: scale(1); } 75% { opacity: 1; } 100% { transform: translateY(-120px); opacity: 0; } }
+    .pop.nr-love { top: 0; bottom: 0; justify-content: center; background: radial-gradient(circle, rgba(255,31,90,.35), rgba(11,20,26,.75)); animation: fade 2.5s ease forwards; }
+    .nr-love span { display: flex; font-size: 0; }
+    .nr-love svg { width: 42vw; max-width: 170px; margin: 0 -6px; overflow: visible; filter: drop-shadow(0 0 18px #ff4d94); }
+    .nr-love .hN { animation: fromL .6s cubic-bezier(.2,1.4,.4,1) both, beat .7s .6s ease-in-out infinite; }
+    .nr-love .hR { animation: fromR .6s cubic-bezier(.2,1.4,.4,1) both, beat .7s .9s ease-in-out infinite; }
+    .nr-love i { position: absolute; bottom: -30px; font-style: normal; font-size: 26px; animation: fly 2s linear both; }
+    @keyframes fromL { from { transform: translateX(-70vw) rotate(-180deg); } to { transform: rotate(-12deg); } }
+    @keyframes fromR { from { transform: translateX(70vw) rotate(180deg); } to { transform: rotate(12deg); } }
+    @keyframes fade { 0% { opacity: 0; } 10%, 85% { opacity: 1; } 100% { opacity: 0; } }
+    #ludo-win { position: fixed; inset: 0; z-index: 1; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: rgba(0,0,0,.85); }
+    #ludo-win.show { display: flex; }
+    #ludo-win { overflow: hidden; }
+    #ludo-win > * { position: relative; z-index: 1; }
+    .win-logo { position: relative; display: flex; justify-content: center; align-items: center; width: 220px; height: 190px; flex: none; }
+    .win-logo .rays { position: absolute; width: 230px; height: 230px; border-radius: 50%; background: repeating-conic-gradient(#ff4d9466 0 10deg, transparent 10deg 22deg, #00f5d466 22deg 32deg, transparent 32deg 45deg); -webkit-mask: radial-gradient(circle, #000 30%, transparent 70%); mask: radial-gradient(circle, #000 30%, transparent 70%); animation: spin 6s linear infinite; }
+    .win-logo b { position: relative; font-size: 100px; font-weight: 900; font-family: sans-serif; background: linear-gradient(135deg,#ff4d94,#ffb02e,#00f5d4,#7b5cff,#ff4d94); background-size: 300% 300%; -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 0 14px #ff4d94); animation: flow 2s linear infinite, jump .8s ease-in-out infinite alternate; }
+    .win-logo b:last-child { animation-delay: 0s, .4s; }
+    .win-logo .crown { position: absolute; top: 0; font-size: 46px; animation: jump .8s ease-in-out infinite alternate; }
+    #ludo-win > .confetti { position: absolute; z-index: 0; top: -16px; width: 9px; height: 14px; border-radius: 2px; animation: drop 3s linear infinite both; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes jump { to { transform: translateY(-14px) scale(1.08); } }
+    @keyframes drop { to { transform: translateY(105vh) rotate(720deg); } }
+    #win-text { font-size: 28px; font-weight: 900; animation: beat 1s ease-in-out infinite; }
+    #ludo-win button { width: 200px; background: #00a884; color: #0b141a; }
+    #ludo-win button.quit { background: #2a3942; color: #e9edef; }
   </style>
 </head>
 <body>
@@ -112,6 +169,7 @@
       <span class="badge">NR</span>
       <span>NR</span>
     </div>
+    <button id="ludo-open" aria-label="লুডু" onclick="openLudo()">🎲 লুডু</button>
     <div class="net-pill">
       <span id="net-dot" class="dot"></span>
       <span id="net-text">Internet: Normal</span>
@@ -134,6 +192,7 @@
       <p id="status">কলের অপেক্ষায়...</p>
       <div id="call-timer" class="timer">00:00</div>
     </div>
+    <button id="lock-btn" aria-label="লক" onclick="lockScreen()"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></button>
     <div class="panel">
       <div class="row">
         <button id="spk-btn" class="round" aria-label="স্পিকার" onclick="toggleSpeaker()"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/><path class="slash" d="M3 3l18 18"/></svg></button>
@@ -153,12 +212,36 @@
   <button id="love-reply" class="nr-btn" onclick="tapNR()">NR</button>
 </div>
 
+<div id="time-alert" onclick="this.style.display='none'" style="display:none;position:fixed;left:16px;right:16px;top:35%;z-index:7;max-width:420px;margin:auto;background:#00a884;color:#0b141a;padding:20px;border-radius:16px;font-size:20px;font-weight:700;text-align:center;"></div>
+<div id="ludo">
+  <div class="ludo-top">
+    <button onclick="leaveLudo()">← ফিরে যান</button>
+    <div>
+      <button id="ludo-mic" aria-label="মিউট" onclick="toggleMute()">🎤</button>
+      <button aria-label="লক" onclick="lockScreen()">🔒</button>
+    </div>
+  </div>
+  <div id="ludo-turn"></div>
+  <svg id="ludo-board" viewBox="0 0 15 15"></svg>
+  <button id="die" onclick="rollDie()">🎲</button>
+  <div id="emoji-bar"></div>
+  <div id="ludo-win">
+    <div class="win-logo"><div class="rays"></div><div class="crown">👑</div><b>N</b><b>R</b></div>
+    <div id="win-text"></div>
+    <button onclick="playAgain()">আবার খেলুন</button>
+    <button class="quit" onclick="leaveLudo()">বের হোন</button>
+  </div>
+</div>
+<div id="lock-screen">
+  <button id="unlock-btn" aria-label="আনলক করতে চেপে ধরে রাখুন"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></button>
+  <small>খুলতে ২ সেকেন্ড চেপে ধরুন</small>
+</div>
 <audio id="remote-audio" autoplay playsinline></audio>
 
 <script>
   // TURN server: lets two different networks talk. Paste your Metered credentials link between the quotes.
   // Looks like: https://YOURNAME.metered.live/api/v1/turn/credentials?apiKey=YOUR_KEY
-  const TURN_URL = 'https://YOUR_APP.metered.live/api/v1/turn/credentials?apiKey=4fa75dc8ba30d045eaa78097e84114213842';
+  const TURN_URL = 'https://nr.metered.live/api/v1/turn/credentials?apiKey=4fa75dc8ba30d045eaa78097e84114213842';
   let iceServers = null;
   async function loadTurn() {
     if (!TURN_URL || iceServers) return;
@@ -304,6 +387,7 @@
     starting = true;
     if (!localStream) localStream = await askMic();
     if (!localStream) { starting = false; return; }
+    document.getElementById('perm-msg').textContent = 'সংযোগ তৈরি হচ্ছে...';
     await loadTurn();
 
     if (!roomCode) roomCode = makeCode();
@@ -313,7 +397,9 @@
 
     document.getElementById('home').style.display = 'none';
     document.getElementById('call-ui').style.display = 'flex';
+    document.body.classList.add('in-call');
     connectRoom();
+    checkNightTime(); // keeps the screen on during the call
   }
 
   function connectRoom() {
@@ -429,6 +515,7 @@
     muted = !muted;
     localStream.getAudioTracks().forEach(t => t.enabled = !muted);
     document.getElementById('mute-btn').classList.toggle('off', muted);
+    document.getElementById('ludo-mic').classList.toggle('off', muted);
   }
 
   function toggleSpeaker() {
@@ -451,6 +538,7 @@
 
   function onLove(d) {
     if (!d) return;
+    if (d.type === 'ludo') { onLudo(d); return; }
     if (d.type === 'love') { loveUntil = Date.now() + 30000; showLove('I love you', true); }
     if (d.type === 'kiss') showLove('Ummmmah!', false, true);
     if (d.type === 'love-too') showLove('I love you too', false);
@@ -537,6 +625,7 @@
   }, { once: true });
 
   function endCall() {
+    if (inGame) leaveLudo();
     clearTimeout(reconnectTimer);
     clearTimeout(joinTimer);
     stopTimer();
@@ -551,6 +640,323 @@
   const justEnded = sessionStorage.getItem('nr_ended');
   sessionStorage.removeItem('nr_ended');
   if (urlRoom && !justEnded) startRoom();
+
+  // night time announcer: 10:30 PM to 5:00 AM, every 30 minutes (works while the page is open)
+  const HOUR_WORDS = ['বারোটা','একটা','দুইটা','তিনটা','চারটা','পাঁচটা','ছয়টা','সাতটা','আটটা','নয়টা','দশটা','এগারোটা'];
+  let lastSlot = '', screenLock = null, lockPending = false;
+
+  function timeSentence(h, m) {
+    const part = (h >= 22 || h < 4) ? 'রাত' : 'ভোর';
+    return `ম্যাডাম, দেখছেন কটা বাজে? এখন ${part} ${HOUR_WORDS[h % 12]}${m ? ' ত্রিশ মিনিট' : ''}।`;
+  }
+
+  function checkNightTime() {
+    const now = new Date(), h = now.getHours(), m = now.getMinutes();
+    const night = h >= 22 || h < 5 || (h === 5 && m < 2);
+    const inCall = document.getElementById('call-ui').style.display === 'flex';
+    if ((night || inCall) && !screenLock && !lockPending && navigator.wakeLock && !document.hidden) {
+      lockPending = true;
+      navigator.wakeLock.request('screen').then(l => {
+        screenLock = l;
+        l.addEventListener('release', () => screenLock = null);
+      }).catch(() => {}).finally(() => lockPending = false);
+    }
+    if (!night && !inCall && screenLock) screenLock.release();
+    const slotMinute = m < 2 ? 0 : (m >= 30 && m < 32 ? 30 : null);
+    if (!night || slotMinute === null || (h === 22 && slotMinute === 0)) return;
+    const slot = `${now.toDateString()} ${h}:${slotMinute}`;
+    if (slot === lastSlot) return;
+    lastSlot = slot;
+    announce(timeSentence(h, slotMinute));
+  }
+
+  function announce(text) {
+    const box = document.getElementById('time-alert');
+    box.textContent = text;
+    box.style.display = 'block';
+    setTimeout(() => box.style.display = 'none', 20000);
+    if (!window.speechSynthesis) return;
+    const u = new SpeechSynthesisUtterance(text);
+    const voice = speechSynthesis.getVoices().find(v => v.lang.toLowerCase().startsWith('bn'));
+    if (voice) u.voice = voice;
+    u.lang = voice ? voice.lang : 'bn-BD';
+    u.rate = 0.9;
+    speechSynthesis.cancel();
+    speechSynthesis.speak(u);
+  }
+
+  setInterval(checkNightTime, 10000);
+  document.addEventListener('visibilitychange', checkNightTime);
+  checkNightTime();
+
+  // after the screen comes back on: restart sound, and the mic if the phone stopped it
+  async function recoverCall() {
+    if (document.hidden || !localStream) return;
+    if (audioEl.srcObject) audioEl.play().catch(() => {});
+    if (audioCtx) audioCtx.resume();
+    const track = localStream.getAudioTracks()[0];
+    if (!track || track.readyState !== 'ended') return;
+    const fresh = await askMic();
+    if (!fresh) return;
+    localStream = fresh;
+    const t = fresh.getAudioTracks()[0];
+    t.enabled = !muted;
+    const pc = activeCall && activeCall.peerConnection;
+    const sender = pc && pc.getSenders().find(x => !x.track || x.track.kind === 'audio');
+    if (sender) await sender.replaceTrack(t);
+  }
+  document.addEventListener('visibilitychange', recoverCall);
+
+  // lock: black screen that swallows every touch; hold the button 2s to open
+  const lockEl = document.getElementById('lock-screen');
+  const unlockBtn = document.getElementById('unlock-btn');
+  let holdTimer = null;
+
+  function lockScreen() {
+    lockEl.classList.add('show');
+    const root = document.documentElement;
+    if (root.requestFullscreen) root.requestFullscreen().catch(() => {});
+    checkNightTime();
+  }
+  function unlockScreen() {
+    cancelHold();
+    lockEl.classList.remove('show');
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  }
+  function cancelHold() {
+    clearTimeout(holdTimer);
+    unlockBtn.classList.remove('holding');
+  }
+  unlockBtn.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    cancelHold();
+    unlockBtn.classList.add('holding');
+    holdTimer = setTimeout(unlockScreen, 2000);
+  });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(n => unlockBtn.addEventListener(n, cancelHold));
+  lockEl.addEventListener('contextmenu', (e) => e.preventDefault());
+
+  // ===== Ludo (2 players, over the same data connection; silent so you can keep talking) =====
+  const TRACK = [[1,6],[2,6],[3,6],[4,6],[5,6],[6,5],[6,4],[6,3],[6,2],[6,1],[6,0],[7,0],[8,0],[8,1],[8,2],[8,3],[8,4],[8,5],[9,6],[10,6],[11,6],[12,6],[13,6],[14,6],[14,7],[14,8],[13,8],[12,8],[11,8],[10,8],[9,8],[8,9],[8,10],[8,11],[8,12],[8,13],[8,14],[7,14],[6,14],[6,13],[6,12],[6,11],[6,10],[6,9],[5,8],[4,8],[3,8],[2,8],[1,8],[0,8],[0,7],[0,6]];
+  const START = [0, 26], SAFE = [0, 8, 13, 21, 26, 34, 39, 47], COLORS = ['#e53935', '#fbc02d'];
+  const HOME = [[[1,7],[2,7],[3,7],[4,7],[5,7],[6.4,7]], [[13,7],[12,7],[11,7],[10,7],[9,7],[7.6,7]]];
+  const YARD = [[[1.5,1.5],[3.5,1.5],[1.5,3.5],[3.5,3.5]], [[10.5,10.5],[12.5,10.5],[10.5,12.5],[12.5,12.5]]];
+  const EMOJIS = ['🥹','😱','😵‍💫','🐸','🌹','💕'];
+
+  let myPid = localStorage.getItem('nr_pid');
+  if (!myPid) { myPid = makeCode() + makeCode(); localStorage.setItem('nr_pid', myPid); }
+  let game = null, inGame = false, peerIn = false, syncedConn = null, passTimer = null;
+  try { game = JSON.parse(sessionStorage.getItem('nr_ludo')); } catch {}
+  const $ = (id) => document.getElementById(id);
+  const connected = () => Boolean(dataConn && dataConn.open);
+  const myColor = () => (game && game.red === myPid ? 0 : 1);
+
+  function sendLudo(data) { if (connected()) dataConn.send({ type: 'ludo', ...data }); }
+  function sendSync(ask) { sendLudo({ kind: 'sync', in: inGame, state: game, ask }); }
+  function saveGame() {
+    if (game) sessionStorage.setItem('nr_ludo', JSON.stringify(game));
+    else sessionStorage.removeItem('nr_ludo');
+  }
+  function newGame() {
+    return { id: makeCode(), v: game ? game.v + 1 : 0, red: myPid, pos: [[-1,-1,-1,-1], [-1,-1,-1,-1]], turn: 0, die: 0, rolled: false, winner: null };
+  }
+  function commit() { game.v += 1; saveGame(); sendSync(false); renderLudo(); }
+
+  function openLudo() {
+    inGame = true;
+    $('ludo').classList.add('show');
+    document.body.classList.add('gaming');
+    $('ludo-open').classList.remove('call');
+    sendSync(true);
+    renderLudo();
+  }
+  function leaveLudo() {
+    inGame = false;
+    clearTimeout(passTimer);
+    $('ludo').classList.remove('show');
+    document.body.classList.remove('gaming');
+    sendLudo({ kind: 'leave' });
+    if (!peerIn) { game = null; saveGame(); } // both are out: the game ends
+  }
+
+  function onLudo(d) {
+    if (d.kind === 'emoji') { if (inGame) popEmoji(d.value, false); return; }
+    if (d.kind === 'leave') {
+      peerIn = false;
+      if (!inGame) { game = null; saveGame(); $('ludo-open').classList.remove('call'); }
+    }
+    if (d.kind === 'sync') {
+      peerIn = d.in;
+      const s = d.state;
+      if (s && (!game || s.v > game.v || (s.v === game.v && s.id > game.id))) { game = s; saveGame(); }
+      if (d.ask) sendSync(false);
+      else if (inGame && !game) { game = newGame(); commit(); }
+      $('ludo-open').classList.toggle('call', peerIn && !inGame);
+      if (peerIn && !inGame && d.ask) $('status').textContent = 'অন্যজন লুডু খেলতে ডাকছে 🎲';
+    }
+    if (inGame) renderLudo();
+  }
+
+  // resync after a reconnect, and notice when the other side drops
+  setInterval(() => {
+    if (connected() && dataConn !== syncedConn) { syncedConn = dataConn; sendSync(true); }
+    if (!connected() && peerIn) { peerIn = false; syncedConn = null; if (inGame) renderLudo(); }
+  }, 1500);
+
+  const canMove = (c, i) => {
+    const p = game.pos[c][i];
+    return p === -1 ? game.die === 6 : p + game.die <= 56;
+  };
+  const movable = () => [0, 1, 2, 3].filter(i => canMove(game.turn, i));
+  const myTurn = () => game && game.winner === null && game.turn === myColor() && peerIn && connected();
+
+  function rollDie() {
+    if (!myTurn() || game.rolled) return;
+    game.die = 1 + Math.floor(Math.random() * 6);
+    game.rolled = true;
+    commit();
+  }
+
+  function moveToken(i) {
+    if (!myTurn() || !game.rolled || !canMove(game.turn, i)) return;
+    const c = game.turn, other = 1 - c;
+    const p = game.pos[c][i] === -1 ? 0 : game.pos[c][i] + game.die;
+    game.pos[c][i] = p;
+    let again = game.die === 6 || p === 56;
+    if (p <= 50) {
+      const cell = (START[c] + p) % 52;
+      if (!SAFE.includes(cell)) {
+        game.pos[other].forEach((q, j) => {
+          if (q >= 0 && q <= 50 && (START[other] + q) % 52 === cell) { game.pos[other][j] = -1; again = true; }
+        });
+      }
+    }
+    game.rolled = false;
+    if (game.pos[c].every(q => q === 56)) game.winner = c;
+    else if (!again) game.turn = other;
+    commit();
+  }
+
+  function cellOf(c, i) {
+    const p = game.pos[c][i];
+    if (p === -1) return YARD[c][i];
+    return p <= 50 ? TRACK[(START[c] + p) % 52] : HOME[c][p - 51];
+  }
+
+  function drawBoard() {
+    const rect = (x, y, w, h, fill) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill}" stroke="#78909c" stroke-width=".04"/>`;
+    let s = rect(0, 0, 15, 15, '#fff');
+    [[0,0,'#e53935'], [9,0,'#43a047'], [9,9,'#fbc02d'], [0,9,'#1e88e5']].forEach(([x, y, f]) => {
+      s += rect(x, y, 6, 6, f) + rect(x + 1, y + 1, 4, 4, '#fff');
+    });
+    // NR badge in the middle of all 4 homes (small enough to stay clear of the tokens)
+    s += '<defs><linearGradient id="nrL" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff4d94"/><stop offset=".5" stop-color="#7b5cff"/><stop offset="1" stop-color="#00bbf9"/></linearGradient></defs>';
+    [[3,3], [12,3], [12,12], [3,12]].forEach(([x, y]) => {
+      s += `<g transform="translate(${x} ${y})" style="pointer-events:none"><circle r=".98" fill="#0b141a"/><circle r=".9" fill="none" stroke="url(#nrL)" stroke-width=".12" stroke-dasharray=".5 .14"/><text y=".3" text-anchor="middle" font-size=".86" font-weight="900" font-family="sans-serif" fill="url(#nrL)" stroke="#fff" stroke-width=".025">NR</text><path d="M0-.44C-.3-.62-.14-.84 0-.66C.14-.84 .3-.62 0-.44Z" fill="#ff4d94"/></g>`;
+    });
+    TRACK.forEach(([x, y], n) => {
+      s += rect(x, y, 1, 1, n === START[0] ? COLORS[0] : n === START[1] ? COLORS[1] : '#fff');
+      if (SAFE.includes(n)) s += `<text x="${x + .5}" y="${y + .78}" font-size=".8" text-anchor="middle" fill="#90a4ae">★</text>`;
+    });
+    HOME.forEach((cells, c) => cells.slice(0, 5).forEach(([x, y]) => s += rect(x, y, 1, 1, COLORS[c])));
+    s += '<path d="M6 6L7.500 7.500L6 9Z" fill="#e53935"/><path d="M9 6L7.500 7.500L9 9Z" fill="#fbc02d"/><path d="M6 6H9L7.500 7.500Z" fill="#43a047"/><path d="M6 9H9L7.500 7.500Z" fill="#1e88e5"/>';
+    return s;
+  }
+  const BOARD = drawBoard();
+
+  function renderLudo() {
+    if (!inGame) return;
+    const dice = ['🎲','⚀','⚁','⚂','⚃','⚄','⚅'];
+    let svg = BOARD;
+    const mine = myTurn();
+    if (game) {
+      const seen = {};
+      // draw the current player's tokens last so they are on top and tappable
+      [1 - game.turn, game.turn].forEach(c => [0, 1, 2, 3].forEach(i => {
+        const [x, y] = cellOf(c, i);
+        const n = seen[`${x},${y}`] = (seen[`${x},${y}`] || 0) + 1;
+        const cx = x + .5 + (n - 1) * .14, cy = y + .5 - (n - 1) * .14;
+        const can = mine && game.rolled && c === game.turn && canMove(c, i);
+        svg += `<g ${can ? `class="can" onclick="moveToken(${i})"` : ''}><circle cx="${cx}" cy="${cy}" r=".7" fill="transparent"/><circle class="tok" cx="${cx}" cy="${cy}" r=".36" fill="${COLORS[c]}" stroke="#263238" stroke-width=".09"/></g>`;
+      }));
+    }
+    $('ludo-board').innerHTML = svg;
+    $('die').textContent = dice[game ? game.die : 0];
+    $('die').style.color = game ? COLORS[game.turn] : '#fff';
+    $('die').classList.toggle('ready', Boolean(mine && !game.rolled));
+    let text = 'সংযোগ হচ্ছে...';
+    if (game) {
+      const me = myColor() === 0 ? '🔴' : '🟡';
+      if (!connected() || !peerIn) text = 'অন্যজন খেলায় নেই, তার জন্য অপেক্ষা...';
+      else if (game.turn === myColor()) text = `${me} আপনার চাল: ${game.rolled ? 'গুটি চাপুন' : 'ছক্কা চাপুন'}`;
+      else text = `${me} আপনি। অন্যজনের চাল...`;
+    } else if (!connected()) text = 'অন্যজন যুক্ত হলে খেলা শুরু হবে';
+    $('ludo-turn').textContent = game && game.winner !== null ? 'খেলা শেষ' : text;
+    const won = Boolean(game && game.winner !== null);
+    const firstShow = won && !$('ludo-win').classList.contains('show');
+    $('ludo-win').classList.toggle('show', won);
+    if (firstShow) confetti();
+    if (!won) document.querySelectorAll('.confetti').forEach(x => x.remove());
+    if (won) $('win-text').textContent = game.winner === myColor() ? '🏆 আপনি জিতেছেন!' : '🎉 অন্যজন জিতেছে!';
+
+    clearTimeout(passTimer);
+    if (mine && game.rolled) {
+      const list = movable();
+      const same = new Set(list.map(i => game.pos[game.turn][i])).size === 1;
+      if (!list.length) passTimer = setTimeout(() => { game.rolled = false; game.turn = 1 - game.turn; commit(); }, 1200);
+      else if (same) passTimer = setTimeout(() => moveToken(list[0]), 700);
+    }
+  }
+
+  function confetti() {
+    for (let i = 0; i < 70; i++) {
+      const c = document.createElement('i');
+      c.className = 'confetti';
+      c.style.left = `${Math.random() * 100}%`;
+      c.style.background = ['#ff4d94', '#ffb02e', '#00f5d4', '#7b5cff', '#fff'][i % 5];
+      c.style.animationDelay = `${Math.random() * 2}s`;
+      c.style.animationDuration = `${2 + Math.random() * 2}s`;
+      $('ludo-win').appendChild(c);
+    }
+  }
+
+  function playAgain() { if (game && game.winner !== null) { game = newGame(); game.red = myPid; commit(); } }
+
+  function sendEmoji(value) {
+    if (!connected() || !peerIn) return;
+    sendLudo({ kind: 'emoji', value });
+    popEmoji(value, true);
+  }
+  function popEmoji(value, own) {
+    const el = document.createElement('div');
+    el.className = 'pop' + (value.startsWith('I ') ? ' words' : '');
+    el.innerHTML = '<span></span><small></small>';
+    el.firstChild.textContent = value.startsWith('I ') ? `${value} ❤️` : value;
+    el.lastChild.textContent = own ? 'আপনি' : 'অন্যজন';
+    if (value === '💕') { // two hearts, N and R, fly in and beat together
+      const heart = (letter, color) => `<svg class="h${letter}" viewBox="0 0 100 92"><path d="M50 90C-30 40 10-20 50 18C90-20 130 40 50 90Z" fill="${color}" stroke="#fff" stroke-width="3"/><text x="50" y="55" text-anchor="middle" font-size="38" font-weight="900" fill="#fff" font-family="sans-serif">${letter}</text></svg>`;
+      el.className = 'pop nr-love';
+      el.firstChild.innerHTML = heart('N', '#ff1f5a') + heart('R', '#ff4d94');
+      for (let i = 0; i < 14; i++) {
+        const h = document.createElement('i');
+        h.textContent = ['💕', '✨', '💖'][i % 3];
+        h.style.left = `${5 + Math.random() * 90}%`;
+        h.style.animationDelay = `${Math.random() * 0.6}s`;
+        el.appendChild(h);
+      }
+    }
+    $('ludo').appendChild(el);
+    setTimeout(() => el.remove(), value === '💕' ? 2500 : 2600);
+  }
+
+  EMOJIS.concat(['I love you', 'I love you too']).forEach((e, n) => {
+    const b = document.createElement('button');
+    b.textContent = e;
+    b.className = e.startsWith('I ') ? 'emo words' : 'emo';
+    b.style.animationDelay = `${(n % 6) * 0.2}s`;
+    b.onclick = () => sendEmoji(e);
+    $('emoji-bar').appendChild(b);
+  });
 </script>
 </body>
 </html>
