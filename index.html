@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NR কল</title>
+  <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: sans-serif; color: #e9edef;
+      background: #0b141a;
+    }
+    .wm-wrap {
+      position: fixed; inset: 0; display: grid; place-items: center;
+      pointer-events: none; opacity: 0.42;
+    }
+    .wm-svg { width: min(76vw, 410px); height: auto; }
+    .box {
+      position: relative; z-index: 1; max-width: 420px; margin: 0 auto;
+      min-height: 100vh; min-height: 100dvh; padding: 16px; display: flex; flex-direction: column; gap: 12px;
+    }
+    .header-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .brand { display: flex; align-items: center; gap: 8px; font-weight: 700; }
+    .badge {
+      width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center;
+      background: #00a884; color: #0b141a; font-size: 13px;
+    }
+    .net-pill {
+      display: flex; align-items: center; gap: 6px;
+      background: rgba(20, 28, 36, 0.92); padding: 6px 10px;
+      border-radius: 99px; font-size: 11px; font-weight: 600;
+    }
+    .dot {
+      width: 9px; height: 9px; border-radius: 50%;
+      background: #00e676; box-shadow: 0 0 8px #00e676;
+    }
+    .dot.low {
+      background: #ffab00; box-shadow: 0 0 8px #ffab00;
+    }
+    .top {
+      display: flex; gap: 8px; align-items: center;
+      background: rgba(20, 28, 36, 0.92); padding: 8px 10px; border-radius: 10px;
+    }
+    .link { flex: 1; font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    button { border: 0; border-radius: 8px; padding: 10px 14px; cursor: pointer; font-weight: 600; }
+    .btn-green { background: #00a884; color: #0b141a; width: 100%; padding: 14px; font-size: 16px; }
+    .btn-red { background: #ea4335; color: #fff; }
+    .btn-gray { background: #2a3942; color: #e9edef; }
+    .active { background: #00a884; color: #0b141a; }
+    .center { text-align: center; }
+    .home-shift { margin: auto 0; }
+    .timer {
+      font-size: 28px; font-weight: 700; letter-spacing: 2px;
+      margin: 6px 0 10px; color: #00f5d4;
+    }
+    .modes { display: flex; gap: 8px; justify-content: center; margin: 14px 0; }
+    .controls { display: flex; gap: 10px; justify-content: center; }
+    .note { color: #d5dde2; font-size: 13px; line-height: 1.5; }
+  </style>
+</head>
+<body>
+<div class="wm-wrap" aria-hidden="true">
+  <svg class="wm-svg" viewBox="0 0 240 240" fill="none">
+    <defs>
+      <linearGradient id="nrNeon" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#00f5d4" />
+        <stop offset="50%" stop-color="#00bbf9" />
+        <stop offset="100%" stop-color="#ff4d94" />
+      </linearGradient>
+    </defs>
+    <circle cx="120" cy="120" r="102" stroke="url(#nrNeon)" stroke-width="5" stroke-dasharray="18 10" />
+    <circle cx="120" cy="120" r="84" stroke="#ffffff" stroke-width="1.5" opacity="0.28" />
+    <path d="M40 120A80 80 0 0 1 120 40" stroke="#00f5d4" stroke-width="4" stroke-linecap="round" />
+    <path d="M200 120A80 80 0 0 1 120 200" stroke="#ff4d94" stroke-width="4" stroke-linecap="round" />
+    <text x="120" y="148" text-anchor="middle" fill="url(#nrNeon)" font-size="92" font-weight="900" font-family="sans-serif">NR</text>
+  </svg>
+</div>
+
+<div class="box">
+  <div class="header-row">
+    <div class="brand">
+      <span class="badge">NR</span>
+      <span>NR</span>
+    </div>
+    <div class="net-pill">
+      <span id="net-dot" class="dot"></span>
+      <span id="net-text">Internet: Normal</span>
+    </div>
+  </div>
+
+  <div id="home" class="center home-shift">
+    <p id="perm-msg" class="note">শুরু করতে নিচের বাটনে চাপুন।</p>
+    <button class="btn-green" onclick="startRoom()">কল শুরু করুন</button>
+    <button id="mic-fix-btn" class="btn-gray" style="margin-top:10px;display:none;" onclick="requestMicAgain()">মাইক অনুমতি দিন</button>
+  </div>
+
+  <div id="call-ui" style="display:none;flex:1;flex-direction:column;justify-content:space-between;">
+    <div class="top">
+      <span class="badge" style="width:22px;height:22px;font-size:10px;">NR</span>
+      <span id="short-link" class="link"></span>
+      <button class="btn-gray" onclick="copyLink()">কপি</button>
+    </div>
+
+    <div class="center">
+      <p id="status">কলের অপেক্ষায়...</p>
+      <div id="call-timer" class="timer">00:00</div>
+      <div class="modes">
+        <button id="m-normal" class="btn-gray active" onclick="setMode('normal')">নরমাল</button>
+        <button id="m-bt" class="btn-gray" onclick="setMode('bt')">ব্লুটুথ</button>
+      </div>
+      <small id="mode-note" class="note">লো-ডেটা ভয়েস সক্রিয়</small>
+    </div>
+
+    <div class="controls">
+      <button id="mute-btn" class="btn-gray" onclick="toggleMute()">মিউট</button>
+      <button class="btn-red" onclick="endCall()">কাটুন</button>
+    </div>
+  </div>
+</div>
+
+<audio id="remote-audio" autoplay playsinline></audio>
+
+<script>
+  const STORAGE_KEY = 'nr_room_v2';
+  const HOST_KEY = 'nr_host_room_v2';
+  const params = new URLSearchParams(location.search);
+  const urlRoom = params.get('r');
+  const savedRoom = localStorage.getItem(STORAGE_KEY);
+
+  let roomCode = urlRoom || savedRoom;
+  let isHost = !roomCode || roomCode === localStorage.getItem(HOST_KEY);
+  let peer, activeCall, dataConn, localStream, muted = false;
+  let reconnectTimer = null;
+  let callTimerId = null, callSeconds = 0;
+  const audioEl = document.getElementById('remote-audio');
+
+  function updateNetStatus() {
+    const dot = document.getElementById('net-dot');
+    const txt = document.getElementById('net-text');
+    const c = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+    const isLow = !navigator.onLine || (c && (
+      ['slow-2g', '2g', '3g'].includes(c.effectiveType) ||
+      (typeof c.downlink === 'number' && c.downlink < 1.5) ||
+      (typeof c.rtt === 'number' && c.rtt > 300)
+    ));
+    dot.classList.toggle('low', Boolean(isLow));
+    txt.textContent = isLow ? 'Internet: Low' : 'Internet: Normal';
+  }
+  updateNetStatus();
+  window.addEventListener('online', updateNetStatus);
+  window.addEventListener('offline', updateNetStatus);
+  if (navigator.connection) navigator.connection.addEventListener('change', updateNetStatus);
+
+  function startTimer() {
+    if (callTimerId) return;
+    callTimerId = setInterval(() => {
+      callSeconds += 1;
+      const m = String(Math.floor(callSeconds / 60)).padStart(2, '0');
+      const s = String(callSeconds % 60).padStart(2, '0');
+      document.getElementById('call-timer').textContent = `${m}:${s}`;
+    }, 1000);
+  }
+
+  function stopTimer() {
+    clearInterval(callTimerId);
+    callTimerId = null;
+    callSeconds = 0;
+    document.getElementById('call-timer').textContent = '00:00';
+  }
+
+  const callOptions = {
+    sdpTransform: (sdp) => sdp.replace(
+      'a=fmtp:111 ',
+      'a=fmtp:111 minptime=20;useinbandfec=1;usedtx=1;maxaveragebitrate=16000;'
+    )
+  };
+
+  function makeCode() { return Math.random().toString(36).slice(2, 8); }
+  function getShareUrl(code) { return `${location.origin}${location.pathname}?r=${code}`; }
+
+  if (roomCode) {
+    localStorage.setItem(STORAGE_KEY, roomCode);
+    document.getElementById('perm-msg').textContent = 'সেভ থাকা লিংকে ঢুকতে নিচে চাপুন।';
+  }
+
+  async function askMic() {
+    try {
+      const s = await navigator.mediaDevices.getUserMedia({
+        audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true },
+        video: false
+      });
+      document.getElementById('mic-fix-btn').style.display = 'none';
+      return s;
+    } catch {
+      document.getElementById('mic-fix-btn').style.display = 'inline-block';
+      document.getElementById('perm-msg').textContent =
+        'মাইক ব্লক আছে। Chrome/Safari-এর ঠিকানার পাশের আইকন থেকে Reset/Allow দিন।';
+      return null;
+    }
+  }
+
+  async function requestMicAgain() {
+    localStream = await askMic();
+    if (localStream) startRoom();
+  }
+
+  function createPeerInstance(id) {
+    const p = id ? new Peer(id) : new Peer();
+    p.on('error', (err) => {
+      const status = document.getElementById('status');
+      if (isHost && err.type === 'unavailable-id') {
+        status.textContent = 'রুম ব্যস্ত, আবার চেষ্টা হচ্ছে...';
+        scheduleReconnect();
+      } else if (err.type === 'peer-unavailable') {
+        status.textContent = 'অন্যজন এখনো রুমে নেই, আবার চেষ্টা হচ্ছে...';
+        scheduleReconnect();
+      } else if (['network', 'server-error', 'socket-error', 'socket-closed'].includes(err.type)) {
+        status.textContent = 'সার্ভারে সংযোগ হচ্ছে না, আবার চেষ্টা হচ্ছে...';
+        if (!activeCall || !activeCall.open) scheduleReconnect();
+      }
+    });
+    p.on('disconnected', () => {
+      setTimeout(() => { if (!p.destroyed && p.disconnected) p.reconnect(); }, 1000);
+    });
+    return p;
+  }
+
+  function scheduleReconnect() {
+    clearTimeout(reconnectTimer);
+    reconnectTimer = setTimeout(() => {
+      if (peer) peer.destroy();
+      connectRoom();
+    }, 2000);
+  }
+
+  async function startRoom() {
+    if (!localStream) localStream = await askMic();
+    if (!localStream) return;
+
+    if (!roomCode) { roomCode = makeCode(); isHost = true; }
+    if (isHost) localStorage.setItem(HOST_KEY, roomCode);
+    localStorage.setItem(STORAGE_KEY, roomCode);
+    history.replaceState(null, '', `?r=${roomCode}`);
+    document.getElementById('short-link').textContent = getShareUrl(roomCode);
+
+    document.getElementById('home').style.display = 'none';
+    document.getElementById('call-ui').style.display = 'flex';
+    connectRoom();
+  }
+
+  function connectRoom() {
+    const hostId = `nr-${roomCode}`;
+    peer = createPeerInstance(isHost ? hostId : undefined);
+
+    if (isHost) {
+      document.getElementById('status').textContent = 'রুম খোলা আছে, অপেক্ষায়...';
+      peer.on('connection', (conn) => {
+        const ice = dataConn && dataConn.peerConnection && dataConn.peerConnection.iceConnectionState;
+        if (dataConn && dataConn.open && dataConn.peer !== conn.peer && ['connected', 'completed'].includes(ice)) {
+          conn.on('open', () => { conn.send({ type: 'full' }); setTimeout(() => conn.close(), 300); });
+          return;
+        }
+        const old = dataConn;
+        dataConn = conn;
+        if (old) {
+          old.close();
+          if (activeCall) activeCall.close();
+          activeCall = null;
+        }
+        conn.on('close', () => {
+          if (conn !== dataConn) return;
+          dataConn = null;
+          stopTimer();
+          document.getElementById('status').textContent = 'অন্যজন চলে গেছে';
+        });
+      });
+
+      peer.on('call', (call) => {
+        if (activeCall && activeCall.open) { call.close(); return; }
+        activeCall = call;
+        call.answer(localStream, callOptions);
+        bindStream(call);
+      });
+    } else {
+      peer.on('open', () => {
+        document.getElementById('status').textContent = 'সংযুক্ত হচ্ছে...';
+        dataConn = peer.connect(hostId);
+        dataConn.on('data', (d) => {
+          if (d && d.type === 'full') {
+            document.getElementById('status').textContent = 'এই রুমে ২ জন আছে। ঢোকা যাবে না।';
+            localStorage.removeItem(STORAGE_KEY);
+            setTimeout(() => location.href = location.pathname, 1800);
+          }
+        });
+        dataConn.on('open', () => {
+          activeCall = peer.call(hostId, localStream, callOptions);
+          bindStream(activeCall);
+        });
+        dataConn.on('error', () => { isHost = true; scheduleReconnect(); });
+      });
+    }
+  }
+
+  function bindStream(call) {
+    if (call.peerConnection) {
+      call.peerConnection.addEventListener('iceconnectionstatechange', () => {
+        if (call.peerConnection && call.peerConnection.iceConnectionState === 'failed') {
+          stopTimer();
+          document.getElementById('status').textContent = 'নেটওয়ার্কের কারণে কল যুক্ত হচ্ছে না। দুই ফোনে WiFi/ডাটা বদলে দেখুন।';
+        }
+      });
+    }
+    call.on('stream', (remoteStream) => {
+      audioEl.srcObject = remoteStream;
+      audioEl.play().catch(() => {
+        document.getElementById('status').textContent = 'শব্দ শুনতে স্ক্রিনে একবার চাপুন';
+        document.addEventListener('click', () => audioEl.play(), { once: true });
+      });
+      startTimer();
+      document.getElementById('status').textContent = 'কথা চলছে (লো-ডেটা)';
+    });
+    call.on('close', () => {
+      stopTimer();
+      document.getElementById('status').textContent = 'কল শেষ, আবার চাপলে যুক্ত হবে';
+    });
+  }
+
+  function copyLink() {
+    navigator.clipboard.writeText(getShareUrl(roomCode));
+    alert('লিংক কপি হয়েছে');
+  }
+
+  function toggleMute() {
+    if (!localStream) return;
+    muted = !muted;
+    localStream.getAudioTracks().forEach(t => t.enabled = !muted);
+    document.getElementById('mute-btn').textContent = muted ? 'আনমিউট' : 'মিউট';
+  }
+
+  async function setMode(mode) {
+    document.getElementById('m-normal').classList.toggle('active', mode === 'normal');
+    document.getElementById('m-bt').classList.toggle('active', mode === 'bt');
+    if (mode === 'bt' && typeof audioEl.setSinkId === 'function') {
+      try {
+        const devices = await navigator.mediaDevices.enumerateDevices();
+        const bt = devices.find(d => d.kind === 'audiooutput' && /bluetooth|airpods|buds|headset/i.test(d.label));
+        if (bt) { await audioEl.setSinkId(bt.deviceId); document.getElementById('mode-note').textContent = 'ব্লুটুথ আউটপুট সেট হয়েছে'; return; }
+      } catch {}
+    }
+    document.getElementById('mode-note').textContent =
+      mode === 'bt' ? 'ফোনের ব্লুটুথ মেনু থেকে ডিভাইস বেছে নিন' : 'লো-ডেটা ভয়েস সক্রিয়';
+  }
+
+  function endCall() {
+    clearTimeout(reconnectTimer);
+    stopTimer();
+    if (activeCall) activeCall.close();
+    if (dataConn) dataConn.close();
+    if (localStream) localStream.getTracks().forEach(t => t.stop());
+    if (peer) peer.destroy();
+    sessionStorage.setItem('nr_ended', '1');
+    location.href = `${location.pathname}?r=${roomCode}`;
+  }
+  // link open = join directly (not right after hanging up)
+  const justEnded = sessionStorage.getItem('nr_ended');
+  sessionStorage.removeItem('nr_ended');
+  if (urlRoom && !justEnded) startRoom();
+</script>
+</body>
+</html>
