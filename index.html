@@ -59,6 +59,27 @@
     .modes { display: flex; gap: 8px; justify-content: center; margin: 14px 0; }
     .controls { display: flex; gap: 10px; justify-content: center; }
     .note { color: #d5dde2; font-size: 13px; line-height: 1.5; }
+    #call-ui { flex: 1; flex-direction: column; justify-content: space-between; align-items: center; gap: 16px; }
+    .call-head { text-align: center; } .call-head p { margin: 6px 0; font-size: 13px; color: #aab5bb; }
+    .name { font-size: 24px; font-weight: 700; } .time { font-size: 16px; color: #aab5bb; margin-top: 4px; }
+    .copy { background: #1f2c34; color: #e9edef; padding: 8px 14px; border-radius: 99px; font-size: 12px; }
+    .avatar { width: 170px; height: 170px; border-radius: 50%; display: grid; place-items: center; font-size: 56px; font-weight: 900; background: #12372f; color: #00f5d4; }
+    .panel { width: 100%; background: #111b21; border: 1px solid #222e35; border-radius: 34px; padding: 18px 8px; }
+    .row { display: flex; justify-content: space-around; }
+    .item { display: flex; flex-direction: column; align-items: center; gap: 8px; font-size: 12px; }
+    .round { width: 60px; height: 60px; padding: 0; border-radius: 50%; background: #202c33; color: #fff; font-size: 22px; }
+    .round.on { background: #e9edef; color: #0b141a; }
+    .round.end { background: #e9003a; }
+    .nr-btn { width: 60px; height: 60px; padding: 0; border-radius: 50%; font-size: 20px; font-weight: 900; color: #fff; background: linear-gradient(135deg,#00bbf9,#ff4d94); box-shadow: 0 0 18px #ff4d94; }
+    .love { position: fixed; inset: 0; z-index: 5; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 24px; text-align: center; padding: 20px; background: linear-gradient(135deg,#ff0844,#ff4d94,#7b2ff7,#00bbf9); background-size: 400% 400%; animation: flow 4s ease infinite; }
+    .love.show { display: flex; }
+    .love-text { font-size: 46px; font-weight: 900; color: #fff; text-shadow: 0 0 20px #fff; animation: beat 1s ease-in-out infinite; }
+    .heart { font-size: 80px; animation: beat .8s ease-in-out infinite; }
+    .love-x { position: absolute; top: 16px; right: 16px; background: rgba(0,0,0,.3); color: #fff; }
+    .fly { position: absolute; bottom: -40px; font-size: 28px; pointer-events: none; animation: fly 4s linear forwards; }
+    @keyframes flow { 0%,100% { background-position: 0 50%; } 50% { background-position: 100% 50%; } }
+    @keyframes beat { 50% { transform: scale(1.15); } }
+    @keyframes fly { to { transform: translateY(-110vh) rotate(40deg); opacity: 0; } }
   </style>
 </head>
 <body>
@@ -97,28 +118,31 @@
     <button id="mic-fix-btn" class="btn-gray" style="margin-top:10px;display:none;" onclick="requestMicAgain()">মাইক অনুমতি দিন</button>
   </div>
 
-  <div id="call-ui" style="display:none;flex:1;flex-direction:column;justify-content:space-between;">
-    <div class="top">
-      <span class="badge" style="width:22px;height:22px;font-size:10px;">NR</span>
-      <span id="short-link" class="link"></span>
-      <button class="btn-gray" onclick="copyLink()">কপি</button>
+  <div id="call-ui" style="display:none;">
+    <div class="call-head">
+      <div class="name">NR</div>
+      <div id="call-timer" class="time">00:00</div>
+      <p id="status">কলের অপেক্ষায়...</p>
+      <button class="copy" onclick="copyLink()">লিংক কপি</button>
+      <span id="short-link" hidden></span>
     </div>
-
-    <div class="center">
-      <p id="status">কলের অপেক্ষায়...</p>
-      <div id="call-timer" class="timer">00:00</div>
-      <div class="modes">
-        <button id="m-normal" class="btn-gray active" onclick="setMode('normal')">নরমাল</button>
-        <button id="m-bt" class="btn-gray" onclick="setMode('bt')">ব্লুটুথ</button>
+    <div class="avatar">NR</div>
+    <div class="panel">
+      <div class="row">
+        <div class="item"><button id="spk-btn" class="round on" onclick="toggleSpeaker()">🔊</button>স্পিকার</div>
+        <div class="item"><button id="mute-btn" class="round" onclick="toggleMute()">🎤</button><span id="mute-label">মিউট</span></div>
+        <div class="item"><button class="nr-btn" onclick="tapNR()">NR</button>NR</div>
+        <div class="item"><button class="round end" onclick="endCall()">📞</button>কাটুন</div>
       </div>
-      <small id="mode-note" class="note">লো-ডেটা ভয়েস সক্রিয়</small>
-    </div>
-
-    <div class="controls">
-      <button id="mute-btn" class="btn-gray" onclick="toggleMute()">মিউট</button>
-      <button class="btn-red" onclick="endCall()">কাটুন</button>
     </div>
   </div>
+</div>
+
+<div id="love" class="love">
+  <button class="love-x" onclick="hideLove()">✕</button>
+  <div class="heart">❤️</div>
+  <div id="love-text" class="love-text"></div>
+  <button id="love-reply" class="nr-btn" onclick="tapNR()">NR</button>
 </div>
 
 <audio id="remote-audio" autoplay playsinline></audio>
@@ -247,6 +271,8 @@
     document.getElementById('short-link').textContent = getShareUrl(roomCode);
 
     document.getElementById('home').style.display = 'none';
+    document.querySelector('.header-row').style.display = 'none';
+    document.querySelector('.wm-wrap').style.display = 'none';
     document.getElementById('call-ui').style.display = 'flex';
     connectRoom();
   }
@@ -265,6 +291,7 @@
         }
         const old = dataConn;
         dataConn = conn;
+        conn.on('data', onLove);
         if (old) {
           old.close();
           if (activeCall) activeCall.close();
@@ -289,6 +316,7 @@
         document.getElementById('status').textContent = 'সংযুক্ত হচ্ছে...';
         dataConn = peer.connect(hostId);
         dataConn.on('data', (d) => {
+          onLove(d);
           if (d && d.type === 'full') {
             document.getElementById('status').textContent = 'এই রুমে ২ জন আছে। ঢোকা যাবে না।';
             localStorage.removeItem(STORAGE_KEY);
@@ -337,22 +365,69 @@
     if (!localStream) return;
     muted = !muted;
     localStream.getAudioTracks().forEach(t => t.enabled = !muted);
-    document.getElementById('mute-btn').textContent = muted ? 'আনমিউট' : 'মিউট';
+    document.getElementById('mute-btn').classList.toggle('on', muted);
+    document.getElementById('mute-btn').textContent = muted ? '🔇' : '🎤';
+    document.getElementById('mute-label').textContent = muted ? 'আনমিউট' : 'মিউট';
   }
 
-  async function setMode(mode) {
-    document.getElementById('m-normal').classList.toggle('active', mode === 'normal');
-    document.getElementById('m-bt').classList.toggle('active', mode === 'bt');
-    if (mode === 'bt' && typeof audioEl.setSinkId === 'function') {
-      try {
-        const devices = await navigator.mediaDevices.enumerateDevices();
-        const bt = devices.find(d => d.kind === 'audiooutput' && /bluetooth|airpods|buds|headset/i.test(d.label));
-        if (bt) { await audioEl.setSinkId(bt.deviceId); document.getElementById('mode-note').textContent = 'ব্লুটুথ আউটপুট সেট হয়েছে'; return; }
-      } catch {}
-    }
-    document.getElementById('mode-note').textContent =
-      mode === 'bt' ? 'ফোনের ব্লুটুথ মেনু থেকে ডিভাইস বেছে নিন' : 'লো-ডেটা ভয়েস সক্রিয়';
+  function toggleSpeaker() {
+    const on = document.getElementById('spk-btn').classList.toggle('on');
+    audioEl.volume = on ? 1 : 0.3;
   }
+
+  // NR = "I love you"; a tap within 30s of receiving it replies "I love you too"
+  let loveUntil = 0, loveTimer = null, heartTimer = null;
+
+  function tapNR() {
+    if (!dataConn || !dataConn.open) {
+      document.getElementById('status').textContent = 'অন্যজন যুক্ত হলে NR কাজ করবে';
+      return;
+    }
+    const reply = Date.now() < loveUntil;
+    loveUntil = 0;
+    dataConn.send({ type: reply ? 'love-too' : 'love' });
+    showLove(reply ? 'I love you too' : 'I love you', false);
+  }
+
+  function onLove(d) {
+    if (!d) return;
+    if (d.type === 'love') { loveUntil = Date.now() + 30000; showLove('I love you', true); }
+    if (d.type === 'love-too') showLove('I love you too', false);
+  }
+
+  function showLove(text, canReply) {
+    hideLove(true);
+    document.getElementById('love-text').textContent = text;
+    document.getElementById('love-reply').style.display = canReply ? '' : 'none';
+    document.getElementById('love').classList.add('show');
+    heartTimer = setInterval(() => {
+      const h = document.createElement('span');
+      h.className = 'fly';
+      h.textContent = ['❤️', '💖', '💕', '💜'][Math.floor(Math.random() * 4)];
+      h.style.left = Math.random() * 90 + '%';
+      document.getElementById('love').appendChild(h);
+      setTimeout(() => h.remove(), 4000);
+    }, 250);
+    loveTimer = setTimeout(hideLove, 30000);
+    if (window.speechSynthesis) {
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = 'en-US';
+      speechSynthesis.speak(u);
+    }
+  }
+
+  function hideLove(keepReply) {
+    clearTimeout(loveTimer);
+    clearInterval(heartTimer);
+    document.getElementById('love').classList.remove('show');
+    document.querySelectorAll('.fly').forEach(h => h.remove());
+  }
+
+  // phones only allow voice after one touch
+  document.addEventListener('click', () => {
+    if (window.speechSynthesis) speechSynthesis.speak(new SpeechSynthesisUtterance(''));
+  }, { once: true });
 
   function endCall() {
     clearTimeout(reconnectTimer);
