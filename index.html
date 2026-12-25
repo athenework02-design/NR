@@ -13,7 +13,7 @@
     }
     .wm-wrap {
       position: fixed; inset: 0; display: grid; place-items: center;
-      pointer-events: none; opacity: 0.42;
+      pointer-events: none; opacity: 0.55;
     }
     .wm-svg { width: min(76vw, 410px); height: auto; }
     .box {
@@ -60,10 +60,8 @@
     .controls { display: flex; gap: 10px; justify-content: center; }
     .note { color: #d5dde2; font-size: 13px; line-height: 1.5; }
     #call-ui { flex: 1; flex-direction: column; justify-content: space-between; align-items: center; gap: 16px; }
-    .call-head { text-align: center; } .call-head p { margin: 6px 0; font-size: 13px; color: #aab5bb; }
-    .name { font-size: 24px; font-weight: 700; } .time { font-size: 16px; color: #aab5bb; margin-top: 4px; }
-    .copy { background: #1f2c34; color: #e9edef; padding: 8px 14px; border-radius: 99px; font-size: 12px; }
-    .avatar { width: 170px; height: 170px; border-radius: 50%; display: grid; place-items: center; font-size: 56px; font-weight: 900; background: #12372f; color: #00f5d4; }
+    .copy { background: #2a3942; color: #e9edef; padding: 6px 12px; }
+    .top { width: 100%; } .center p { margin: 6px 0; }
     .panel { position: relative; z-index: 6; width: 100%; background: #111b21; border: 1px solid #222e35; border-radius: 34px; padding: 18px 8px; }
     .row { display: flex; justify-content: space-around; align-items: center; }
     .item { display: flex; flex-direction: column; align-items: center; gap: 8px; font-size: 12px; }
@@ -72,6 +70,8 @@
     .round.off { background: #f28b82; }
     .round.off .slash { display: inline; stroke-width: 3; }
     .round.end { background: #e9003a; }
+    .round.kiss { background: #c2185b; font-size: 26px; }
+    .panel .round, .panel .nr-btn { width: 54px; height: 54px; }
     .nr-btn { width: 60px; height: 60px; padding: 0; border-radius: 50%; font-size: 20px; font-weight: 900; color: #fff; background: linear-gradient(135deg,#00bbf9,#ff4d94); box-shadow: 0 0 18px #ff4d94; }
     .love { position: fixed; inset: 0; z-index: 5; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 24px; text-align: center; padding: 20px 20px 160px; background: linear-gradient(135deg,#ff0844,#ff4d94,#7b2ff7,#00bbf9); background-size: 400% 400%; animation: flow 4s ease infinite; }
     .love.show { display: flex; }
@@ -86,19 +86,22 @@
 </head>
 <body>
 <div class="wm-wrap" aria-hidden="true">
-  <svg class="wm-svg" viewBox="0 0 240 240" fill="none">
-    <defs>
-      <linearGradient id="nrNeon" x1="0%" y1="0%" x2="100%" y2="100%">
-        <stop offset="0%" stop-color="#00f5d4" />
-        <stop offset="50%" stop-color="#00bbf9" />
-        <stop offset="100%" stop-color="#ff4d94" />
-      </linearGradient>
-    </defs>
-    <circle cx="120" cy="120" r="102" stroke="url(#nrNeon)" stroke-width="5" stroke-dasharray="18 10" />
-    <circle cx="120" cy="120" r="84" stroke="#ffffff" stroke-width="1.5" opacity="0.28" />
-    <path d="M40 120A80 80 0 0 1 120 40" stroke="#00f5d4" stroke-width="4" stroke-linecap="round" />
-    <path d="M200 120A80 80 0 0 1 120 200" stroke="#ff4d94" stroke-width="4" stroke-linecap="round" />
-    <text x="120" y="148" text-anchor="middle" fill="url(#nrNeon)" font-size="92" font-weight="900" font-family="sans-serif">NR</text>
+  <svg class="wm-svg" viewBox="0 0 240 240" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <defs><linearGradient id="nrA" gradientUnits="userSpaceOnUse" x1="30" y1="50" x2="210" y2="190"><stop offset="0.00" stop-color="#ff4d94"><animate attributeName="stop-color" values="#ff4d94;#ffb02e;#00f5d4;#7b5cff;#ff4d94" dur="8s" repeatCount="indefinite"/></stop><stop offset="0.33" stop-color="#ffb02e"><animate attributeName="stop-color" values="#ffb02e;#00f5d4;#7b5cff;#ff4d94;#ffb02e" dur="8s" repeatCount="indefinite"/></stop><stop offset="0.67" stop-color="#00f5d4"><animate attributeName="stop-color" values="#00f5d4;#7b5cff;#ff4d94;#ffb02e;#00f5d4" dur="8s" repeatCount="indefinite"/></stop><stop offset="1.00" stop-color="#7b5cff"><animate attributeName="stop-color" values="#7b5cff;#ff4d94;#ffb02e;#00f5d4;#7b5cff" dur="8s" repeatCount="indefinite"/></stop></linearGradient></defs>
+    <g stroke="url(#nrA)">
+      <circle cx="120" cy="120" r="108" stroke-width="3" stroke-dasharray="90 24 8 24">
+        <animateTransform attributeName="transform" type="rotate" from="0 120 120" to="360 120 120" dur="18s" repeatCount="indefinite"/>
+      </circle>
+      <circle cx="120" cy="120" r="96" stroke-width="2" stroke-dasharray="2 12">
+        <animateTransform attributeName="transform" type="rotate" from="360 120 120" to="0 120 120" dur="14s" repeatCount="indefinite"/>
+      </circle>
+      <path d="M62 162V82L118 158V82H148C184 82 184 126 148 126H132M150 126L180 162" stroke-width="20" opacity="0.25" />
+      <path d="M62 162V82L118 158V82H148C184 82 184 126 148 126H132M150 126L180 162" stroke-width="12" />
+      <path d="M120 66C96 50 106 34 120 46C134 34 144 50 120 66Z" stroke-width="4" fill="url(#nrA)">
+        <animate attributeName="opacity" values="1;0.35;1" dur="1.4s" repeatCount="indefinite"/>
+      </path>
+    </g>
+    <path d="M62 162V82L118 158V82H148C184 82 184 126 148 126H132M150 126L180 162" stroke="#fff" stroke-width="2" opacity="0.7" />
   </svg>
 </div>
 
@@ -121,19 +124,21 @@
   </div>
 
   <div id="call-ui" style="display:none;">
-    <div class="call-head">
-      <div class="name">NR</div>
-      <div id="call-timer" class="time">00:00</div>
-      <p id="status">কলের অপেক্ষায়...</p>
+    <div class="top">
+      <span class="badge" style="width:22px;height:22px;font-size:10px;">NR</span>
+      <span id="short-link" class="link"></span>
       <button class="copy" aria-label="লিংক কপি" onclick="copyLink()"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a1 1 0 0 1 1-1h9"/></svg></button>
-      <span id="short-link" hidden></span>
     </div>
-    <div class="avatar">NR</div>
+    <div class="center">
+      <p id="status">কলের অপেক্ষায়...</p>
+      <div id="call-timer" class="timer">00:00</div>
+    </div>
     <div class="panel">
       <div class="row">
         <button id="spk-btn" class="round" aria-label="স্পিকার" onclick="toggleSpeaker()"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/><path class="slash" d="M3 3l18 18"/></svg></button>
         <button id="mute-btn" class="round" aria-label="মিউট" onclick="toggleMute()"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/><path class="slash" d="M3 3l18 18"/></svg></button>
         <button class="nr-btn" onclick="tapNR()">NR</button>
+        <button class="round kiss" aria-label="কিস" onclick="tapKiss()">💋</button>
         <button class="round end" aria-label="কাটুন" onclick="endCall()"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M3 15c5-6 13-6 18 0l-2.500 3-3.500-2v-3a10 10 0 0 0-6 0v3l-3.500 2z"/></svg></button>
       </div>
     </div>
@@ -142,7 +147,7 @@
 
 <div id="love" class="love">
   <button class="love-x" onclick="hideLove()">✕</button>
-  <div class="heart">❤️</div>
+  <div id="love-icon" class="heart">❤️</div>
   <div id="love-text" class="love-text"></div>
   <button id="love-reply" class="nr-btn" onclick="tapNR()">NR</button>
 </div>
@@ -273,8 +278,6 @@
     document.getElementById('short-link').textContent = getShareUrl(roomCode);
 
     document.getElementById('home').style.display = 'none';
-    document.querySelector('.header-row').style.display = 'none';
-    document.querySelector('.wm-wrap').style.display = 'none';
     document.getElementById('call-ui').style.display = 'flex';
     connectRoom();
   }
@@ -391,24 +394,28 @@
   function onLove(d) {
     if (!d) return;
     if (d.type === 'love') { loveUntil = Date.now() + 30000; showLove('I love you', true); }
+    if (d.type === 'kiss') showLove('Ummmmah!', false, true);
     if (d.type === 'love-too') showLove('I love you too', false);
   }
 
-  function showLove(text, canReply) {
+  function showLove(text, canReply, kiss) {
     hideLove(true);
     document.getElementById('love-text').textContent = text;
+    document.getElementById('love-icon').textContent = kiss ? '💋' : '❤️';
     document.getElementById('love-reply').style.display = canReply ? '' : 'none';
     document.getElementById('love').classList.add('show');
     heartTimer = setInterval(() => {
       const h = document.createElement('span');
       h.className = 'fly';
-      h.textContent = ['❤️', '💖', '💕', '💜'][Math.floor(Math.random() * 4)];
+      h.textContent = kiss ? '💋' : ['❤️', '💖', '💕', '💜'][Math.floor(Math.random() * 4)];
       h.style.left = Math.random() * 90 + '%';
       document.getElementById('love').appendChild(h);
       setTimeout(() => h.remove(), 4000);
     }, 250);
-    loveTimer = setTimeout(hideLove, 30000);
-    if (window.speechSynthesis) {
+    loveTimer = setTimeout(hideLove, kiss ? 5000 : 30000);
+    if (kiss) {
+      playKiss();
+    } else if (window.speechSynthesis) {
       speechSynthesis.cancel();
       const u = new SpeechSynthesisUtterance(text);
       u.lang = 'en-US';
@@ -422,6 +429,43 @@
     document.getElementById('love').classList.remove('show');
     document.querySelectorAll('.fly').forEach(h => h.remove());
   }
+
+  function tapKiss() {
+    if (!dataConn || !dataConn.open) {
+      document.getElementById('status').textContent = 'অন্যজন যুক্ত হলে কিস যাবে';
+      return;
+    }
+    dataConn.send({ type: 'kiss' });
+    showLove('Ummmmah!', false, true);
+  }
+
+  // kiss sound made in the browser: soft "mmm", then a lip smack
+  let audioCtx;
+  function getAudio() {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    audioCtx.resume();
+    return audioCtx;
+  }
+  function tone(type, t, length, from, to, volume, cutoff) {
+    const ctx = audioCtx, o = ctx.createOscillator(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+    o.type = type;
+    o.frequency.setValueAtTime(from, t);
+    o.frequency.exponentialRampToValueAtTime(to, t + length);
+    f.frequency.value = cutoff;
+    g.gain.setValueAtTime(0.001, t);
+    g.gain.exponentialRampToValueAtTime(volume, t + length * 0.3);
+    g.gain.exponentialRampToValueAtTime(0.001, t + length);
+    o.connect(f).connect(g).connect(ctx.destination);
+    o.start(t);
+    o.stop(t + length);
+  }
+  function playKiss() {
+    const t = getAudio().currentTime;
+    tone('sawtooth', t, 0.8, 190, 260, 0.5, 450);
+    tone('sine', t + 0.82, 0.14, 500, 2400, 0.8, 5000);
+    tone('sine', t + 0.98, 0.09, 1600, 300, 0.6, 5000);
+  }
+  document.addEventListener('click', getAudio, { once: true });
 
   // phones only allow voice after one touch
   document.addEventListener('click', () => {
