@@ -413,9 +413,15 @@
 
   function copyLink() {
     const url = getShareUrl(roomCode);
+    const statusEl = document.getElementById('status');
+    const prev = statusEl.textContent;
+    const done = () => {
+      statusEl.textContent = 'লিংক কপি হয়েছে';
+      setTimeout(() => { if (statusEl.textContent === 'লিংক কপি হয়েছে') statusEl.textContent = prev; }, 2000);
+    };
     const manual = () => prompt('লিংকটি কপি করুন', url);
     if (!navigator.clipboard) return manual();
-    navigator.clipboard.writeText(url).then(() => alert('লিংক কপি হয়েছে'), manual);
+    navigator.clipboard.writeText(url).then(done, manual);
   }
 
   function toggleMute() {
@@ -451,7 +457,7 @@
   }
 
   function showLove(text, canReply, kiss) {
-    hideLove(true);
+    hideLove();
     document.getElementById('love-text').textContent = text;
     document.getElementById('love-icon').textContent = kiss ? '💋' : '❤️';
     document.getElementById('love-reply').style.display = canReply ? '' : 'none';
@@ -477,10 +483,10 @@
     }
   }
 
-  function hideLove(keepReply) {
+  function hideLove() {
     clearTimeout(loveTimer);
     clearInterval(heartTimer);
-    if (clip) { clip.stop(); clip = null; }
+    if (clip) { try { clip.stop(); } catch (e) {} clip = null; }
     if (window.speechSynthesis) speechSynthesis.cancel();
     document.getElementById('love').classList.remove('show');
     document.querySelectorAll('.fly').forEach(h => h.remove());
@@ -506,15 +512,22 @@
     return audioCtx;
   }
   async function playClip(name, data) {
-    const ctx = getAudio();
-    buffers[name] = buffers[name] || await ctx.decodeAudioData(Uint8Array.from(atob(data), c => c.charCodeAt(0)).buffer);
-    if (audioEl.muted || !document.getElementById('love').classList.contains('show')) return;
-    if (clip) clip.stop();
-    const src = clip = ctx.createBufferSource();
-    src.buffer = buffers[name];
-    src.connect(ctx.destination);
-    src.start();
-    return src.buffer.duration;
+    try {
+      const ctx = getAudio();
+      if (!buffers[name]) {
+        buffers[name] = await ctx.decodeAudioData(Uint8Array.from(atob(data), c => c.charCodeAt(0)).buffer);
+      }
+      if (audioEl.muted || !document.getElementById('love').classList.contains('show')) return;
+      if (clip) { try { clip.stop(); } catch (e) {} clip = null; }
+      const src = clip = ctx.createBufferSource();
+      src.buffer = buffers[name];
+      src.connect(ctx.destination);
+      src.onended = () => { if (clip === src) clip = null; };
+      src.start();
+      return src.buffer.duration;
+    } catch (e) {
+      console.warn('Audio clip error:', e);
+    }
   }
   document.addEventListener('click', getAudio, { once: true });
 
