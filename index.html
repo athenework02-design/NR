@@ -17,7 +17,7 @@
     }
     .wm-svg { width: min(76vw, 410px); height: auto; }
     .box {
-      position: relative; z-index: 1; max-width: 420px; margin: 0 auto;
+      position: relative; max-width: 420px; margin: 0 auto;
       min-height: 100vh; min-height: 100dvh; padding: 16px; display: flex; flex-direction: column; gap: 12px;
     }
     .header-row {
@@ -64,14 +64,16 @@
     .name { font-size: 24px; font-weight: 700; } .time { font-size: 16px; color: #aab5bb; margin-top: 4px; }
     .copy { background: #1f2c34; color: #e9edef; padding: 8px 14px; border-radius: 99px; font-size: 12px; }
     .avatar { width: 170px; height: 170px; border-radius: 50%; display: grid; place-items: center; font-size: 56px; font-weight: 900; background: #12372f; color: #00f5d4; }
-    .panel { width: 100%; background: #111b21; border: 1px solid #222e35; border-radius: 34px; padding: 18px 8px; }
-    .row { display: flex; justify-content: space-around; }
+    .panel { position: relative; z-index: 6; width: 100%; background: #111b21; border: 1px solid #222e35; border-radius: 34px; padding: 18px 8px; }
+    .row { display: flex; justify-content: space-around; align-items: center; }
     .item { display: flex; flex-direction: column; align-items: center; gap: 8px; font-size: 12px; }
-    .round { width: 60px; height: 60px; padding: 0; border-radius: 50%; background: #202c33; color: #fff; font-size: 22px; }
-    .round.on { background: #e9edef; color: #0b141a; }
+    .round { width: 60px; height: 60px; padding: 0; border-radius: 50%; display: grid; place-items: center; background: #00a884; color: #fff; }
+    .round .slash { display: none; }
+    .round.off { background: #f28b82; }
+    .round.off .slash { display: inline; stroke-width: 3; }
     .round.end { background: #e9003a; }
     .nr-btn { width: 60px; height: 60px; padding: 0; border-radius: 50%; font-size: 20px; font-weight: 900; color: #fff; background: linear-gradient(135deg,#00bbf9,#ff4d94); box-shadow: 0 0 18px #ff4d94; }
-    .love { position: fixed; inset: 0; z-index: 5; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 24px; text-align: center; padding: 20px; background: linear-gradient(135deg,#ff0844,#ff4d94,#7b2ff7,#00bbf9); background-size: 400% 400%; animation: flow 4s ease infinite; }
+    .love { position: fixed; inset: 0; z-index: 5; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 24px; text-align: center; padding: 20px 20px 160px; background: linear-gradient(135deg,#ff0844,#ff4d94,#7b2ff7,#00bbf9); background-size: 400% 400%; animation: flow 4s ease infinite; }
     .love.show { display: flex; }
     .love-text { font-size: 46px; font-weight: 900; color: #fff; text-shadow: 0 0 20px #fff; animation: beat 1s ease-in-out infinite; }
     .heart { font-size: 80px; animation: beat .8s ease-in-out infinite; }
@@ -123,16 +125,16 @@
       <div class="name">NR</div>
       <div id="call-timer" class="time">00:00</div>
       <p id="status">কলের অপেক্ষায়...</p>
-      <button class="copy" onclick="copyLink()">লিংক কপি</button>
+      <button class="copy" aria-label="লিংক কপি" onclick="copyLink()"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a1 1 0 0 1 1-1h9"/></svg></button>
       <span id="short-link" hidden></span>
     </div>
     <div class="avatar">NR</div>
     <div class="panel">
       <div class="row">
-        <div class="item"><button id="spk-btn" class="round on" onclick="toggleSpeaker()">🔊</button>স্পিকার</div>
-        <div class="item"><button id="mute-btn" class="round" onclick="toggleMute()">🎤</button><span id="mute-label">মিউট</span></div>
-        <div class="item"><button class="nr-btn" onclick="tapNR()">NR</button>NR</div>
-        <div class="item"><button class="round end" onclick="endCall()">📞</button>কাটুন</div>
+        <button id="spk-btn" class="round" aria-label="স্পিকার" onclick="toggleSpeaker()"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/><path class="slash" d="M3 3l18 18"/></svg></button>
+        <button id="mute-btn" class="round" aria-label="মিউট" onclick="toggleMute()"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/><path class="slash" d="M3 3l18 18"/></svg></button>
+        <button class="nr-btn" onclick="tapNR()">NR</button>
+        <button class="round end" aria-label="কাটুন" onclick="endCall()"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M3 15c5-6 13-6 18 0l-2.500 3-3.500-2v-3a10 10 0 0 0-6 0v3l-3.500 2z"/></svg></button>
       </div>
     </div>
   </div>
@@ -365,14 +367,11 @@
     if (!localStream) return;
     muted = !muted;
     localStream.getAudioTracks().forEach(t => t.enabled = !muted);
-    document.getElementById('mute-btn').classList.toggle('on', muted);
-    document.getElementById('mute-btn').textContent = muted ? '🔇' : '🎤';
-    document.getElementById('mute-label').textContent = muted ? 'আনমিউট' : 'মিউট';
+    document.getElementById('mute-btn').classList.toggle('off', muted);
   }
 
   function toggleSpeaker() {
-    const on = document.getElementById('spk-btn').classList.toggle('on');
-    audioEl.volume = on ? 1 : 0.3;
+    audioEl.muted = document.getElementById('spk-btn').classList.toggle('off');
   }
 
   // NR = "I love you"; a tap within 30s of receiving it replies "I love you too"
