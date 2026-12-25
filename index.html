@@ -156,13 +156,12 @@
 
 <script>
   const STORAGE_KEY = 'nr_room_v2';
-  const HOST_KEY = 'nr_host_room_v2';
   const params = new URLSearchParams(location.search);
   const urlRoom = params.get('r');
   const savedRoom = localStorage.getItem(STORAGE_KEY);
 
   let roomCode = urlRoom || savedRoom;
-  let isHost = !roomCode || roomCode === localStorage.getItem(HOST_KEY);
+  let isHost = true, joinTimer = null;
   let peer, activeCall, dataConn, localStream, muted = false;
   let reconnectTimer = null;
   let callTimerId = null, callSeconds = 0;
@@ -241,13 +240,14 @@
   function createPeerInstance(id) {
     const p = id ? new Peer(id) : new Peer();
     p.on('error', (err) => {
+      if (p !== peer) return;
       const status = document.getElementById('status');
       if (isHost && err.type === 'unavailable-id') {
-        status.textContent = 'রুম ব্যস্ত, আবার চেষ্টা হচ্ছে...';
-        scheduleReconnect();
+        isHost = false; // someone is already in the room: join them
+        scheduleReconnect(300);
       } else if (err.type === 'peer-unavailable') {
-        status.textContent = 'অন্যজন এখনো রুমে নেই, আবার চেষ্টা হচ্ছে...';
-        scheduleReconnect();
+        isHost = true; // room is empty: open it
+        scheduleReconnect(300);
       } else if (['network', 'server-error', 'socket-error', 'socket-closed'].includes(err.type)) {
         status.textContent = 'সার্ভারে সংযোগ হচ্ছে না, আবার চেষ্টা হচ্ছে...';
         if (!activeCall || !activeCall.open) scheduleReconnect();
@@ -259,20 +259,24 @@
     return p;
   }
 
-  function scheduleReconnect() {
+  function scheduleReconnect(delay = 2000) {
     clearTimeout(reconnectTimer);
+    clearTimeout(joinTimer);
     reconnectTimer = setTimeout(() => {
-      if (peer) peer.destroy();
+      const old = peer;
+      peer = null;
+      dataConn = null;
+      activeCall = null;
+      if (old) old.destroy();
       connectRoom();
-    }, 2000);
+    }, delay);
   }
 
   async function startRoom() {
     if (!localStream) localStream = await askMic();
     if (!localStream) return;
 
-    if (!roomCode) { roomCode = makeCode(); isHost = true; }
-    if (isHost) localStorage.setItem(HOST_KEY, roomCode);
+    if (!roomCode) roomCode = makeCode();
     localStorage.setItem(STORAGE_KEY, roomCode);
     history.replaceState(null, '', `?r=${roomCode}`);
     document.getElementById('short-link').textContent = getShareUrl(roomCode);
@@ -317,6 +321,11 @@
         bindStream(call);
       });
     } else {
+      const me = peer;
+      clearTimeout(joinTimer);
+      joinTimer = setTimeout(() => { // no answer: try to open the room instead
+        if (me === peer && !(dataConn && dataConn.open)) { isHost = true; scheduleReconnect(0); }
+      }, 9000);
       peer.on('open', () => {
         document.getElementById('status').textContent = 'সংযুক্ত হচ্ছে...';
         dataConn = peer.connect(hostId);
@@ -325,14 +334,22 @@
           if (d && d.type === 'full') {
             document.getElementById('status').textContent = 'এই রুমে ২ জন আছে। ঢোকা যাবে না।';
             localStorage.removeItem(STORAGE_KEY);
+            roomCode = null;
             setTimeout(() => location.href = location.pathname, 1800);
           }
         });
+        dataConn.on('close', () => { // the other side left
+          if (me !== peer) return;
+          stopTimer();
+          document.getElementById('status').textContent = 'অন্যজন চলে গেছে';
+          if (roomCode) scheduleReconnect();
+        });
         dataConn.on('open', () => {
+          clearTimeout(joinTimer);
           activeCall = peer.call(hostId, localStream, callOptions);
           bindStream(activeCall);
         });
-        dataConn.on('error', () => { isHost = true; scheduleReconnect(); });
+        dataConn.on('error', () => { if (me === peer) scheduleReconnect(); });
       });
     }
   }
@@ -469,6 +486,7 @@
 
   function endCall() {
     clearTimeout(reconnectTimer);
+    clearTimeout(joinTimer);
     stopTimer();
     if (activeCall) activeCall.close();
     if (dataConn) dataConn.close();
