@@ -257,13 +257,16 @@
   // Looks like: https://YOURNAME.metered.live/api/v1/turn/credentials?apiKey=YOUR_KEY
   const TURN_URL = 'https://nr.metered.live/api/v1/turn/credentials?apiKey=4fa75dc8ba30d045eaa78097e84114213842';
   let iceServers = null;
-  async function loadTurn() {
-    if (!TURN_URL || iceServers) return;
-    try {
-      const r = await fetch(TURN_URL, { signal: AbortSignal.timeout(6000) });
-      if (r.ok) iceServers = await r.json();
-    } catch {}
+  let turnJob = null;
+  function loadTurn() {
+    if (!TURN_URL || iceServers) return Promise.resolve();
+    turnJob = turnJob || fetch(TURN_URL, { signal: AbortSignal.timeout(3500) })
+      .then(async r => { if (r.ok) iceServers = await r.json(); })
+      .catch(() => {})
+      .finally(() => turnJob = null);
+    return turnJob;
   }
+  setTimeout(loadTurn, 0);
 
   const STORAGE_KEY = 'nr_room_v2';
   const params = new URLSearchParams(location.search);
@@ -430,7 +433,8 @@
       document.getElementById('status').textContent = 'রুম খোলা আছে, অপেক্ষায়...';
       peer.on('connection', (conn) => {
         const ice = dataConn && dataConn.peerConnection && dataConn.peerConnection.iceConnectionState;
-        if (dataConn && dataConn.open && dataConn.peer !== conn.peer && ['connected', 'completed'].includes(ice)) {
+        const samePerson = dataConn && conn.metadata && conn.metadata.pid && dataConn.metadata && dataConn.metadata.pid === conn.metadata.pid;
+        if (dataConn && dataConn.open && !samePerson && dataConn.peer !== conn.peer && ['connected', 'completed'].includes(ice)) {
           conn.on('open', () => { conn.send({ type: 'full' }); setTimeout(() => conn.close(), 300); });
           return;
         }
@@ -463,10 +467,10 @@
       clearTimeout(joinTimer);
       joinTimer = setTimeout(() => { // no answer: try to open the room instead
         if (me === peer && !(dataConn && dataConn.open)) { isHost = true; scheduleReconnect(0); }
-      }, 9000);
+      }, 6000);
       peer.on('open', () => {
         document.getElementById('status').textContent = 'সংযুক্ত হচ্ছে...';
-        dataConn = peer.connect(hostId);
+        dataConn = peer.connect(hostId, { metadata: { pid: localStorage.getItem('nr_pid') } });
         dataConn.on('data', (d) => {
           onLove(d);
           if (d && d.type === 'full') {
@@ -558,6 +562,8 @@
 
   function onLove(d) {
     if (!d) return;
+    lastHeard = Date.now();
+    if (d.type === 'ping') { peerPings = true; return; }
     if (d.type === 'ludo') { onLudo(d); return; }
     if (d.type === 'love') { loveUntil = Date.now() + 30000; showLove('I love you', true); }
     if (d.type === 'kiss') showLove('Ummmmah!', false, true);
@@ -847,7 +853,15 @@
   const movable = () => [0, 1, 2, 3].filter(i => canMove(game.turn, i));
   const myTurn = () => game && game.winner === null && game.turn === myColor() && peerIn && connected();
 
-  function tapDie() { if (!spinning && !walker) rollDie(); }
+  function tapDie() {
+    if (!game || spinning || walker || game.winner !== null) return;
+    if (!connected() || !peerIn) {
+      $('ludo-turn').textContent = 'অন্যজনের সাথে আবার যুক্ত হচ্ছে...';
+      sendSync(true);
+    } else if (game.turn !== myColor()) {
+      $('ludo-turn').textContent = 'এখন অন্যজনের চাল, একটু অপেক্ষা করুন';
+    } else rollDie();
+  }
 
   function rollDie() {
     if (!myTurn() || game.rolled) return;
@@ -887,7 +901,7 @@
   function walkStep() {
     walker = null;
     for (let c = 0; c < 2; c++) for (let i = 0; i < 4; i++) {
-      if (game && game.pos[c][i] > view[c][i]) {
+      if (game && view && game.pos[c][i] > view[c][i]) {
         view[c][i] += 1;
         renderLudo();
         return;
@@ -959,7 +973,7 @@
     if (!game) view = null;
     else if (!view || viewId !== game.id) { view = game.pos.map(a => [...a]); viewId = game.id; }
     // too far behind (more than two dice throws): jump straight to the real board
-    if (game && game.pos.flat().reduce((sum, p, n) => sum + Math.max(0, p - view[n >> 2][n % 4]), 0) > 12) view = game.pos.map(a => [...a]);
+    if (game && view && game.pos.flat().reduce((sum, p, n) => sum + Math.max(0, p - view[n >> 2][n % 4]), 0) > 12) view = game.pos.map(a => [...a]);
     const moving = Boolean(game) && JSON.stringify(view) !== JSON.stringify(game.pos);
     if (moving && !spinning && !walker) walker = setTimeout(walkStep, 190);
     const angle = game ? (myColor() === 0 ? -90 : 90) : 0;
@@ -1129,6 +1143,26 @@
     if (now && !wasMyTurn) buzz(120);
     wasMyTurn = now;
   }, 700);
+
+  // ===== keep the connection healthy =====
+  let lastHeard = Date.now(), peerPings = false, pinged = null;
+  setInterval(() => {
+    if (!dataConn || !dataConn.open) { peerPings = false; pinged = null; return; }
+    if (pinged !== dataConn) { pinged = dataConn; lastHeard = Date.now(); peerPings = false; }
+    dataConn.send({ type: 'ping' });
+    if (inGame) sendSync(false); // repairs a missed ludo message
+    // silent for 20s although "open": the line is dead, dial again
+    if (peerPings && !document.hidden && Date.now() - lastHeard > 20000) {
+      peerPings = false;
+      if (!isHost) scheduleReconnect(0); else dataConn.close();
+    }
+  }, 3000);
+
+  addEventListener('pagehide', () => { if (peer) peer.destroy(); });
+  addEventListener('pageshow', (e) => { if (e.persisted && localStream) scheduleReconnect(0); });
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && peer && peer.disconnected && !peer.destroyed) peer.reconnect();
+  });
 </script>
 </body>
 </html>
