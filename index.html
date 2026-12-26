@@ -83,9 +83,11 @@
     @keyframes flow { 0%,100% { background-position: 0 50%; } 50% { background-position: 100% 50%; } }
     @keyframes beat { 50% { transform: scale(1.15); } }
     @keyframes fly { to { transform: translateY(-110vh) rotate(40deg); opacity: 0; } }
-    #lock-btn { margin-top: auto; width: 54px; height: 54px; padding: 0; border-radius: 50%; display: grid; place-items: center; background: #2a3942; color: #e9edef; }
-    #lock-btn + .panel { margin-top: 0; }
-    @media (max-height: 500px) { #lock-btn { position: fixed; right: 16px; top: 45%; } #lock-btn + .panel { margin-top: auto; } }
+    .tools { margin-top: auto; display: flex; gap: 16px; justify-content: center; }
+    #lock-btn, #ear-btn { width: 54px; height: 54px; padding: 0; border-radius: 50%; display: grid; place-items: center; background: #2a3942; color: #e9edef; font-size: 24px; }
+    #ear-btn.on { background: #00a884; }
+    .tools + .panel { margin-top: 0; }
+    @media (max-height: 500px) { .tools { position: fixed; right: 16px; top: 45%; flex-direction: column; } .tools + .panel { margin-top: auto; } }
     #lock-screen { position: fixed; inset: 0; z-index: 50; display: none; flex-direction: column; align-items: center; justify-content: flex-end; gap: 10px; padding-bottom: 12vh; background: #000; color: #444; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
     #lock-screen.show { display: flex; }
     #unlock-btn { width: 64px; height: 64px; padding: 0; border-radius: 50%; display: grid; place-items: center; background: #151515; color: #777; border: 2px solid #333; touch-action: none; }
@@ -93,7 +95,7 @@
     #ludo-open { display: none; background: rgba(20,28,36,.92); color: #e9edef; padding: 6px 12px; border-radius: 99px; font-size: 12px; margin-left: auto; }
     body.in-call #ludo-open { display: block; }
     #ludo-open.call { background: #00a884; color: #0b141a; animation: beat .9s ease-in-out infinite; }
-    body.gaming .panel, body.gaming #lock-btn { visibility: hidden; }
+    body.gaming .panel, body.gaming .tools { visibility: hidden; }
     #ludo { position: fixed; inset: 0; z-index: 4; display: none; flex-direction: column; align-items: center; gap: 8px; padding: 10px; overflow-y: auto; background: #0b141a; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
     #ludo.show { display: flex; }
     .ludo-top { width: 100%; max-width: 420px; display: flex; justify-content: space-between; }
@@ -199,8 +201,12 @@
     <div class="center">
       <p id="status">কলের অপেক্ষায়...</p>
       <div id="call-timer" class="timer">00:00</div>
+      <small id="audio-check" class="note"></small>
     </div>
+    <div class="tools">
     <button id="lock-btn" aria-label="লক" onclick="lockScreen()"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></button>
+    <button id="ear-btn" aria-label="কানের স্পিকার" onclick="toggleEar()">👂</button>
+    </div>
     <div class="panel">
       <div class="row">
         <button id="spk-btn" class="round" aria-label="স্পিকার" onclick="toggleSpeaker()"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/><path class="slash" d="M3 3l18 18"/></svg></button>
@@ -320,24 +326,10 @@
     document.getElementById('perm-msg').textContent = 'সেভ থাকা লিংকে ঢুকতে নিচে চাপুন।';
   }
 
-  // Android Chrome picks the output by the chosen "mic": use the earpiece unless a headset is connected
-  async function preferEarpiece(stream, audio) {
-    try {
-      const mics = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'audioinput');
-      if (mics.some(d => /bluetooth|wired|usb/i.test(d.label))) return stream;
-      const ear = mics.find(d => /earpiece/i.test(d.label));
-      if (!ear) return stream;
-      const s = await navigator.mediaDevices.getUserMedia({ audio: { ...audio, deviceId: { exact: ear.deviceId } } });
-      stream.getTracks().forEach(t => t.stop());
-      return s;
-    } catch { return stream; }
-  }
-
   async function askMic() {
     try {
       const audio = { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true };
       let s = await navigator.mediaDevices.getUserMedia({ audio, video: false });
-      s = await Promise.race([preferEarpiece(s, audio), new Promise(done => setTimeout(done, 4000, s))]);
       document.getElementById('mic-fix-btn').style.display = 'none';
       return s;
     } catch {
@@ -426,6 +418,7 @@
     document.getElementById('home').style.display = 'none';
     document.getElementById('call-ui').style.display = 'flex';
     document.body.classList.add('in-call');
+    await toggleEar(true); // start on the earpiece
     connectRoom();
     checkNightTime(); // keeps the screen on during the call
   }
@@ -742,6 +735,7 @@
     const pc = activeCall && activeCall.peerConnection;
     const sender = pc && pc.getSenders().find(x => !x.track || x.track.kind === 'audio');
     if (sender) await sender.replaceTrack(t);
+    if (earMode) { earMode = false; await toggleEar(true); }
   }
   document.addEventListener('visibilitychange', recoverCall);
 
@@ -1044,6 +1038,87 @@
     b.onclick = () => sendEmoji(e);
     $('emoji-bar').appendChild(b);
   });
+
+  // live check on screen: is my mic sending, and is the other voice arriving
+  let lastIn = 0;
+  setInterval(async () => {
+    const box = document.getElementById('audio-check');
+    const pc = activeCall && activeCall.peerConnection;
+    if (!pc || !callTimerId) { box.textContent = ''; return; }
+    let received = 0;
+    (await pc.getStats()).forEach(r => {
+      if (r.type === 'inbound-rtp' && r.kind === 'audio') received = r.bytesReceived || 0;
+    });
+    const track = localStream && localStream.getAudioTracks()[0];
+    const mic = !track || track.readyState !== 'live' || track.muted ? '❌ বন্ধ' : (muted ? '🔇 মিউট' : '✅');
+    const coming = received > lastIn ? '✅' : '❌';
+    lastIn = received;
+    const speaker = audioEl.muted ? '🔇 বন্ধ' : (audioEl.paused ? '❌ স্ক্রিনে চাপুন' : '✅');
+    box.textContent = `মাইক ${mic} · শব্দ আসছে ${coming} · স্পিকার ${speaker}`;
+  }, 2000);
+
+  // if the browser blocked autoplay, any touch starts the sound
+  document.addEventListener('click', () => {
+    if (audioEl.srcObject && audioEl.paused) audioEl.play().catch(() => {});
+  });
+
+  // ear button: on Android the chosen "mic" also decides earpiece or loudspeaker
+  let earMode = false, switching = false;
+  async function toggleEar(auto) {
+    if (switching || !localStream) return;
+    switching = true;
+    const status = document.getElementById('status');
+    try {
+      const mics = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'audioinput');
+      if (auto === true && mics.some(d => /bluetooth|wired|usb/i.test(d.label))) return;
+      const target = mics.find(d => (earMode ? /speakerphone/i : /earpiece/i).test(d.label));
+      if (!target) {
+        if (auto !== true) status.textContent = 'এই ডিভাইসে কানের স্পিকার বদলানো যায় না। ইয়ারফোন লাগান।';
+        return;
+      }
+      const audio = { echoCancellation: true, noiseSuppression: true, autoGainControl: true };
+      localStream.getTracks().forEach(t => t.stop()); // some phones cannot open two mics at once
+      let fresh;
+      try {
+        fresh = await navigator.mediaDevices.getUserMedia({ audio: { ...audio, deviceId: { exact: target.deviceId } } });
+        earMode = !earMode;
+      } catch {
+        fresh = await navigator.mediaDevices.getUserMedia({ audio }); // never leave the call without a mic
+        earMode = false;
+      }
+      localStream = fresh;
+      const track = fresh.getAudioTracks()[0];
+      track.enabled = !muted;
+      const pc = activeCall && activeCall.peerConnection;
+      const sender = pc && pc.getSenders().find(x => !x.track || x.track.kind === 'audio');
+      if (sender) await sender.replaceTrack(track);
+      if (audioEl.srcObject) audioEl.play().catch(() => {});
+      document.getElementById('ear-btn').classList.toggle('on', earMode);
+    } catch {
+      status.textContent = 'মাইক আবার চালু করা যায়নি। পেজটি রিফ্রেশ করুন।';
+    } finally {
+      switching = false;
+    }
+  }
+
+  // connected to the other person but no voice after 15s: the guest dials again
+  let silentSince = 0;
+  setInterval(() => {
+    if (isHost || !roomCode || !dataConn || !dataConn.open || callTimerId) { silentSince = 0; return; }
+    silentSince = silentSince || Date.now();
+    if (Date.now() - silentSince > 15000) { silentSince = 0; scheduleReconnect(0); }
+  }, 3000);
+
+  // silent buzz (where the phone supports it) for love, kiss and your ludo turn
+  const buzz = (pattern) => { if (navigator.vibrate) navigator.vibrate(pattern); };
+  const plainShowLove = showLove;
+  showLove = (text, canReply, kiss) => { plainShowLove(text, canReply, kiss); buzz(kiss ? [80, 60, 200] : [200, 100, 200]); };
+  let wasMyTurn = false;
+  setInterval(() => {
+    const now = Boolean(inGame && myTurn() && !game.rolled);
+    if (now && !wasMyTurn) buzz(120);
+    wasMyTurn = now;
+  }, 700);
 </script>
 </body>
 </html>
