@@ -63,6 +63,13 @@
   #lock-screen { position: fixed; inset: 0; z-index: 50; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 10px; padding-bottom: 12vh; background: #000; color: #444; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
   #unlock-btn { width: 64px; height: 64px; padding: 0; border-radius: 50%; display: grid; place-items: center; background: #151515; color: #777; border: 2px solid #333; touch-action: none; }
   #unlock-btn.holding { border-color: #00a884; color: #00a884; transform: scale(1.25); transition: transform 2s linear; }
+  #mic-box { display: flex; flex-direction: column; align-items: center; gap: 10px; width: 100%; max-width: 360px; margin: 18px auto 0; }
+  #mic-state { margin: 0; font-weight: 700; }
+  #mic-state.ok { color: #25d366; }
+  #mic-state.bad { color: #ff8a80; }
+  #mic-btn, #home-copy { background: #202c33; color: #e9edef; border: 1px solid #00a884; border-radius: 999px; padding: 12px 20px; font: inherit; }
+  #mic-help { text-align: left; background: #111b21ee; border-radius: 12px; padding: 12px 14px; font-size: 14px; line-height: 1.6; }
+  #mic-box [hidden] { display: none; }
 </style>
 </head>
 <body>
@@ -93,7 +100,13 @@
   <section id="home">
     <p id="home-msg">শুরু করতে নিচের বাটনে চাপুন।</p>
     <button id="start-btn" class="primary">কল শুরু করুন</button>
-    <a id="chrome-link" hidden>Chrome-এ খুলুন</a>
+    <div id="mic-box">
+      <p id="mic-state">🎤 মাইক চেক করা হয়নি</p>
+      <button id="mic-btn">মাইক Allow / চেক করুন</button>
+      <div id="mic-help" hidden></div>
+      <a id="chrome-link" hidden>Chrome-এ খুলুন</a>
+      <button id="home-copy" hidden>লিংক কপি করুন</button>
+    </div>
   </section>
 
   <section id="call" hidden>
@@ -665,6 +678,70 @@ function unlockScreen() {
 const MIC_HELP = 'উপরে মাইকের Allow চাপুন। কিছু না এলে লিংকটি কপি করে Chrome-এ খুলুন।';
 let starting = false;
 
+const isAndroid = /Android/i.test(navigator.userAgent);
+const inApp = /FBAN|FBAV|FB_IAB|Instagram|Messenger|; wv\)/.test(navigator.userAgent);
+
+function setMicState(text, kind = '') {
+  $('mic-state').textContent = text;
+  $('mic-state').className = kind;
+}
+
+// what to do when the mic cannot be opened
+function showMicHelp(error) {
+  const name = error?.name || '';
+  let title = '❌ মাইক Allow করা নেই';
+  let steps = [
+    'উপরের বাটনে চাপুন, প্রশ্ন এলে <b>Allow</b> দিন।',
+    'প্রশ্ন না এলে: Chrome-এ ঠিকানার বাম পাশের আইকন → <b>Permissions</b> → Microphone → Allow।',
+    'তাও না হলে: ফোনের <b>Settings → Apps → App management → Chrome → Permissions → Microphone → Allow</b>।',
+    'WhatsApp/Messenger বা ফোনের অন্য browser-এ খুললে লিংক কপি করে <b>Chrome</b>-এ খুলুন।'
+  ];
+  if (name === 'NotFoundError') { title = '❌ ফোনে কোনো মাইক পাওয়া যায়নি'; steps = ['Bluetooth/earphone খুলে আবার চেষ্টা করুন।']; }
+  if (name === 'NotReadableError') { title = '❌ মাইক অন্য app ব্যবহার করছে'; steps = ['চলমান ফোন কল বা recorder বন্ধ করে আবার চাপুন।']; }
+  if (name === 'NoSupport') { title = '❌ এই browser-এ মাইক চলে না'; steps = ['লিংক কপি করে <b>Chrome</b>-এ খুলুন।']; }
+  setMicState(title, 'bad');
+  $('mic-help').innerHTML = steps.map((s, i) => `${i + 1}. ${s}`).join('<br>');
+  $('mic-help').hidden = false;
+  $('home-copy').hidden = false;
+  if (isAndroid) {
+    $('chrome-link').href = `intent://${location.host}${location.pathname}${location.search}#Intent;scheme=https;package=com.android.chrome;end`;
+    $('chrome-link').hidden = false;
+  }
+}
+
+function micOk() {
+  setMicState('✅ মাইক ঠিক আছে', 'ok');
+  $('mic-help').hidden = true;
+  $('home-copy').hidden = true;
+  $('chrome-link').hidden = true;
+}
+
+async function checkMic() {
+  if (!navigator.mediaDevices?.getUserMedia) return showMicHelp({ name: 'NoSupport' });
+  setMicState('🎤 Allow চাপুন...');
+  try {
+    (await openMic()).getTracks().forEach((t) => t.stop());
+  } catch (error) {
+    return showMicHelp(error);
+  }
+  micOk();
+  if (urlRoom && !micStream) start();
+}
+
+// shows the saved permission, and continues by itself once it is allowed in settings
+async function watchPermission() {
+  try {
+    const status = await navigator.permissions.query({ name: 'microphone' });
+    const show = () => {
+      if (status.state === 'granted') micOk();
+      else if (status.state === 'denied') showMicHelp({ name: 'NotAllowedError' });
+      else if ($('mic-help').hidden) setMicState('🎤 মাইক এখনো Allow করা হয়নি');
+    };
+    status.onchange = () => { show(); if (status.state === 'granted' && urlRoom && !micStream) start(); };
+    show();
+  } catch { /* browser cannot tell: the button still works */ }
+}
+
 function loadScript(src) {
   return new Promise((done) => {
     const el = document.createElement('script');
@@ -680,16 +757,18 @@ async function start() {
   if (starting) { message.textContent = MIC_HELP; return; }
   starting = true;
   message.textContent = 'সংযোগ তৈরি হচ্ছে...';
-  const hint = setTimeout(() => { message.textContent = MIC_HELP; }, 6000);
+  const hint = setTimeout(() => { message.textContent = MIC_HELP; showMicHelp(); }, 8000);
   const turnReady = loadTurn();                        // runs while the mic is being allowed
   try {
     watchMic(await openMic());
-  } catch {
+  } catch (error) {
     clearTimeout(hint);
     starting = false;
-    message.textContent = 'মাইক ব্লক আছে। ঠিকানার পাশের আইকন থেকে Allow দিন, তারপর আবার চাপুন।';
+    message.textContent = 'মাইক ছাড়া কল হবে না। নিচের ধাপগুলো দেখুন।';
+    showMicHelp(navigator.mediaDevices?.getUserMedia ? error : { name: 'NoSupport' });
     return;
   }
+  micOk();
   clearTimeout(hint);
   if (!window.Peer) await loadScript(PEERJS_BACKUP);
   if (!window.Peer) {
@@ -721,6 +800,13 @@ function copyLink() {
     setStatus('লিংক কপি হয়েছে');
     setTimeout(() => { if ($('status').textContent === 'লিংক কপি হয়েছে') setStatus(before); }, 2000);
   }, manual);
+}
+
+function copyHomeLink() {
+  const url = location.href;
+  const manual = () => prompt('লিংকটি কপি করুন', url);
+  if (!navigator.clipboard) return manual();
+  navigator.clipboard.writeText(url).then(() => { $('home-copy').textContent = 'লিংক কপি হয়েছে ✅'; }, manual);
 }
 
 function toggleMute() {
@@ -756,7 +842,8 @@ function wake() {
 const actions = {
   'start-btn': start, 'copy-btn': copyLink, 'lock-btn': lockScreen, 'ear-btn': toggleEar,
   'spk-btn': toggleSpeaker, 'mute-btn': toggleMute, 'nr-btn': sendLove, 'love-reply': sendLove,
-  'kiss-btn': sendKiss, 'end-btn': endCall, 'love-close': hideLove
+  'kiss-btn': sendKiss, 'end-btn': endCall, 'love-close': hideLove,
+  'mic-btn': checkMic, 'home-copy': copyHomeLink
 };
 Object.entries(actions).forEach(([id, handler]) => $(id).addEventListener('click', handler));
 $('time-alert').addEventListener('click', () => { $('time-alert').hidden = true; });
@@ -788,7 +875,9 @@ setInterval(checkClock, 10000);
 checkClock();
 setTimeout(loadTurn, 0);
 
-if (/FBAN|FBAV|FB_IAB|Instagram|Messenger|; wv\)/.test(navigator.userAgent)) {
+watchPermission();
+if (inApp) {
+  $('home-copy').hidden = false;
   $('chrome-link').href = `intent://${location.host}${location.pathname}${location.search}#Intent;scheme=https;package=com.android.chrome;end`;
   $('chrome-link').hidden = false;
 }
